@@ -6,7 +6,7 @@
 <title>Consulta del Viajero</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap');
 :root{--bg:#f5f3ee;--surface:#fff;--primary:#1a3a2a;--accent:#4a7c59;--accent-light:#e8f0eb;--text:#1c1c1c;--text-muted:#6b7280;--border:#ddd8ce;--danger:#c0392b;--radius:10px;--shadow:0 2px 16px rgba(0,0,0,.07)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
@@ -57,7 +57,8 @@ textarea{resize:vertical;min-height:70px}
 .action-bar{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);flex-wrap:wrap}
 .tab-content{display:none}.tab-content.active{display:block}
 .destino-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--accent-light);border-radius:6px;margin-bottom:8px}
-.destino-item .destino-name{flex:1;font-weight:500}
+.destino-item .destino-name{flex:0 0 auto;min-width:130px;font-weight:500}
+.destino-item input.destino-region{flex:1;width:auto;padding:5px 9px;font-size:13px;background:#fff}
 .destino-item button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:2px 6px}
 .summary-block{background:var(--accent-light);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;border:1px solid #b5d4be}
 .summary-block h3{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:12px;font-weight:600}
@@ -100,6 +101,8 @@ table.db-table tr:hover td{background:var(--accent-light)}
 /* Barra de viajeros en consulta (pestañas) */
 .step-bar{position:sticky;top:60px;z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:var(--bg);padding:10px 0 12px;margin:-12px 0 18px;border-bottom:1px solid var(--border)}
 .step-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.sticky-patient{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;border-radius:20px;padding:6px 14px;font-size:14px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.sticky-patient small{font-weight:400;opacity:.8;font-size:12px}
 .step-tab{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--border);background:#fff;border-radius:20px;font-family:inherit;font-size:13px;color:var(--text);cursor:pointer;transition:all .15s}
 .step-tab span{width:18px;height:18px;border-radius:50%;background:var(--accent-light);color:var(--primary);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .step-tab:hover{border-color:var(--accent)}
@@ -137,78 +140,40 @@ table.mx tr.mx-sep td{border-top:2px solid var(--border)}
 .mx-c input[type="checkbox"]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
 .mx-c select{width:auto;padding:3px 4px;font-size:12px;margin-left:4px;display:inline-block}
 .db-search{flex:1;min-width:220px;max-width:360px}
-/* ===== Rediseño clínico: sans única, azul institucional, bordes finos, sin sombras ===== */
-:root{--bg:#f3f5f7;--surface:#fff;--primary:#0f3f6e;--accent:#0f5fa6;--accent-light:#e9f1f8;--text:#15202b;--text-muted:#566471;--border:#d3dae1;--danger:#a4262c;--radius:4px;--shadow:none}
-body{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;background:var(--bg)}
-header{background:#fff;color:var(--text);border-bottom:1px solid var(--border);box-shadow:none;height:52px;padding:0 24px}
-header h1{font-family:'IBM Plex Sans',sans-serif;font-size:15px;font-weight:600;letter-spacing:0;color:var(--primary)}
-header h1::before{content:"";display:inline-block;width:10px;height:10px;background:var(--primary);margin-right:10px;vertical-align:0}
-.header-actions span{opacity:1;color:var(--text-muted);font-size:12px;margin-right:6px}
-.app-layout{grid-template-columns:232px 1fr;min-height:calc(100vh - 52px)}
-.sidebar{background:#fff;border-right:1px solid var(--border);top:52px;height:calc(100vh - 52px);padding:12px 0}
-.sidebar-section{color:var(--text-muted);font-size:11px;text-transform:none;letter-spacing:0;font-weight:600;padding:14px 20px 6px;margin-top:6px}
-.nav-item{color:var(--text);padding:8px 20px;font-size:13px;border-left:2px solid transparent}
-.nav-item:hover{background:var(--bg);color:var(--text)}
-.nav-item.active{background:var(--accent-light);color:var(--primary);font-weight:600;border-left-color:var(--primary)}
-.nav-item .step-num{width:auto;height:auto;background:none;border-radius:0;font-size:12px;color:var(--text-muted);width:16px;justify-content:flex-start;font-variant-numeric:tabular-nums}
-.nav-item.active .step-num{background:none;color:var(--primary)}
-.main-content{padding:24px 32px 48px;max-width:1080px}
-.section-header{margin-bottom:18px}
-.section-header h2{font-family:'IBM Plex Sans',sans-serif;font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.01em}
-.section-header p{color:var(--text-muted)}
-.card{border-radius:var(--radius);box-shadow:none;padding:20px 22px;margin-bottom:16px}
-.card-title{font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:16px}
-label{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text)}
-input[type="text"],input[type="number"],input[type="date"],select,textarea{border-radius:3px;border-color:#b9c3cd;padding:8px 10px;font-family:'IBM Plex Sans',sans-serif}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(15,95,166,.25)}
-.check-chip,.radio-chip,.step-tab,.ptab{border-radius:3px;border-color:#b9c3cd}
-.check-chip:hover,.radio-chip:hover,.step-tab:hover,.ptab:hover{border-color:var(--accent);background:var(--accent-light)}
-.check-chip.selected{background:var(--accent-light);border-color:var(--accent);color:var(--primary);font-weight:500}
-.radio-chip.selected,.step-tab.active,.ptab.active{background:var(--primary);border-color:var(--primary);color:#fff}
-.step-tab span{border-radius:2px;background:var(--bg)}
-.step-tab.active span{background:rgba(255,255,255,.2);color:#fff}
-.ptab.active .pt-saved,.nav-item.active .step-num{color:inherit}
-.btn{border-radius:3px;font-family:'IBM Plex Sans',sans-serif;font-weight:500}
-.btn-primary{background:var(--primary)}.btn-primary:hover{background:#0a2f54}
-.btn-accent{background:var(--accent)}.btn-accent:hover{background:#0b4e88}
-.btn-secondary{border-color:#b9c3cd}.btn-secondary:hover{border-color:var(--accent);background:var(--accent-light)}
-.step-bar{background:var(--bg)}
-.alert,.shared-banner{border-radius:3px}
-.alert-warning{background:#fff8e6;border-color:#e3c35a;color:#5e4700}
-.summary-block{background:#fff;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:3px}
-.summary-block h3{font-size:12px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:600}
-.id-badge{border-radius:3px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:15px;letter-spacing:.06em;background:var(--accent-light);color:var(--primary);border:1px solid #b6cfe6}
-.days-badge,.badge{border-radius:3px}
-table.db-table th{background:#eaeef2;color:var(--text);text-transform:none;font-size:12px;font-weight:600;border-bottom:1px solid #b9c3cd}
-table.db-table td{font-variant-numeric:tabular-nums}
-table.mx th{text-transform:none;letter-spacing:0;font-size:12px;color:var(--text)}
-table.mx th.mx-p.mx-active{border-radius:0}
-.group-bar{box-shadow:none;border-radius:3px}
-.gb-label{text-transform:none;letter-spacing:0;font-size:12px}
-.destino-item,.vacuna-row{border-radius:3px}
-.modal{border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.modal h3{font-family:'IBM Plex Sans',sans-serif;font-weight:600;color:var(--text)}
-.prompt-box{border-radius:3px;background:#0f1a24;color:#d8e6f2;font-family:'IBM Plex Mono',ui-monospace,monospace}
-.side-search input[type="text"]{background:#fff;border:1px solid #b9c3cd;color:var(--text)}
-.side-search input::placeholder{color:#7a8794}
-.side-search input:focus{border-color:var(--accent)}
-.recent-item{color:var(--text);border-left:2px solid transparent}
-.recent-item:hover{background:var(--bg);color:var(--text)}
-.recent-item.in-session{border-left-color:var(--primary);background:var(--accent-light);color:var(--primary)}
-.recent-empty{color:var(--text-muted)}
-.save-status.ok{color:#1d6b3a}
-.mx-c input[type="checkbox"],.gb-toggle input{accent-color:var(--primary)}
-@media(max-width:820px){.app-layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border)}.main-content{padding:16px}}
 
-@media(max-width:820px){header{padding:0 12px;gap:8px}header h1{font-size:14px;white-space:nowrap}.header-actions{gap:6px}.header-actions span{display:none}.header-actions .btn{white-space:nowrap}}
+.store-chip{font-size:12px;padding:4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.4);cursor:pointer;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.store-chip.ok{background:rgba(46,160,90,.35)}.store-chip.warn{background:#c0392b;border-color:#fff;font-weight:600}
+/* Vacunas a administrar */
+.plan-row{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;background:#fff;transition:all .15s}
+.plan-row:hover{border-color:var(--accent)}
+.plan-row.on{background:var(--accent-light);border-color:var(--accent)}
+label.plan-lab{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--text)}
+.plan-row input[type="checkbox"]{width:17px;height:17px;accent-color:var(--accent);flex-shrink:0;margin-top:1px;cursor:pointer}
+.plan-row .plan-txt{flex:1;line-height:1.45}
+.plan-row .plan-env{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);white-space:nowrap}
+.plan-row .plan-env input{width:64px;padding:4px 6px;font-size:13px}
+.plan-sub{font-size:12px;font-weight:600;color:var(--primary);margin:14px 0 6px}
+.plan-note{font-size:12px;color:var(--text-muted);margin:-2px 0 8px;font-style:italic}
+.plan-restr{display:block;margin-top:3px;font-size:12px;color:var(--danger);font-weight:500}
+.fa-box{border:1px solid #e59866;background:#fffaf5;border-radius:8px;padding:12px 14px;margin:-2px 0 10px 28px}
+.fa-box h4{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#7d3c0a;margin-bottom:8px}
+label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--text);cursor:pointer}
+.fa-item input{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;margin-top:2px}
+.fa-tag{font-size:11px;color:var(--accent);margin-left:6px;white-space:nowrap}
+.fa-why{display:block;font-size:12px;margin-top:2px;color:var(--text-muted)}
+.fa-why.risk{color:var(--danger);font-weight:500}
+.fa-pend{margin-top:8px;font-size:12px;font-weight:600;color:var(--danger)}
+.fa-ok{margin-top:8px;font-size:12px;font-weight:600;color:var(--accent)}
+.file-modal{max-width:520px}.file-modal .opts{display:flex;flex-direction:column;gap:10px}.file-modal .opts .btn{width:100%;text-align:left}
 </style>
 </head>
 <body>
 <header>
-  <h1>Consulta del Viajero</h1>
+  <h1>🌍 Consulta del Viajero</h1>
   <div class="header-actions">
     <span id="headerCaseCount">0 casos guardados</span>
-    <button class="btn btn-secondary btn-sm" onclick="showSection('db')">Base de datos</button>
+    <span id="fileStatus" class="store-chip" role="button" tabindex="0" title="Dónde se guardan los datos" onclick="changeStorage()">…</span>
+    <button class="btn btn-secondary btn-sm" onclick="showSection('db')">📊 Base de datos</button>
     <button class="btn btn-accent btn-sm" onclick="startNewCase()">+ Nuevo caso</button>
   </div>
 </header>
@@ -219,28 +184,31 @@ table.mx th.mx-p.mx-active{border-radius:0}
   <div class="nav-item" id="nav-antecedentes" onclick="showSection('antecedentes')"><div class="step-num"><span>2</span></div> Antecedentes</div>
   <div class="nav-item" id="nav-viaje" onclick="showSection('viaje')"><div class="step-num"><span>3</span></div> Viaje</div>
   <div class="nav-item" id="nav-vacunas" onclick="showSection('vacunas')"><div class="step-num"><span>4</span></div> Vacunas previas</div>
-  <div class="nav-item" id="nav-resumen" onclick="showSection('resumen')"><div class="step-num"><span>5</span></div> Resumen y outputs</div>
+  <div class="nav-item" id="nav-plan" onclick="showSection('plan')"><div class="step-num"><span>5</span></div> Vacunas a administrar</div>
+  <div class="nav-item" id="nav-resumen" onclick="showSection('resumen')"><div class="step-num"><span>6</span></div> Resumen y outputs</div>
   <div class="sidebar-section">Pacientes</div>
-  <div class="side-search"><input type="text" id="sideSearch" placeholder="Buscar ID, destino, fecha…" oninput="renderRecent()"></div>
+  <div class="side-search"><input type="text" id="sideSearch" placeholder="🔍 Buscar ID, destino, fecha…" oninput="renderRecent()"></div>
   <div id="recentList"></div>
   <div class="sidebar-section">Herramientas</div>
-  <div class="nav-item" id="nav-malaria" onclick="showSection('malaria')"><div class="step-num"><span></span></div> Guia malaria</div>
-  <div class="nav-item" id="nav-db" onclick="showSection('db')"><div class="step-num"><span></span></div> Base de datos</div>
+  <div class="nav-item" id="nav-malaria" onclick="showSection('malaria')"><div class="step-num"><span>🦟</span></div> Guia malaria</div>
+  <div class="nav-item" id="nav-db" onclick="showSection('db')"><div class="step-num"><span>📋</span></div> Base de datos</div>
 </nav>
 <main class="main-content">
 <div id="groupBar" class="group-bar"></div>
 <div id="stepBar" class="step-bar">
+  <span id="stickyPatient" class="sticky-patient hidden"></span>
   <div class="step-tabs">
     <button class="step-tab active" data-sec="paciente" onclick="showSection('paciente')"><span>1</span>Paciente</button>
     <button class="step-tab" data-sec="antecedentes" onclick="showSection('antecedentes')"><span>2</span>Antecedentes</button>
     <button class="step-tab" data-sec="viaje" onclick="showSection('viaje')"><span>3</span>Viaje</button>
-    <button class="step-tab" data-sec="vacunas" onclick="showSection('vacunas')"><span>4</span>Vacunas</button>
-    <button class="step-tab" data-sec="resumen" onclick="showSection('resumen')"><span>5</span>Resumen</button>
+    <button class="step-tab" data-sec="vacunas" onclick="showSection('vacunas')"><span>4</span>Vacunas previas</button>
+    <button class="step-tab" data-sec="plan" onclick="showSection('plan')"><span>5</span>A administrar</button>
+    <button class="step-tab" data-sec="resumen" onclick="showSection('resumen')"><span>6</span>Resumen</button>
   </div>
   <div class="step-actions">
     <span id="stepStatus" class="save-status"></span>
-    <button class="btn btn-accent btn-sm" id="btnQuickSave" onclick="quickSave()">Guardar</button>
-    <button class="btn btn-secondary btn-sm" onclick="saveCase()" title="Guarda y copia el texto plano para pegar en la historia clínica">Copiar historia</button>
+    <button class="btn btn-accent btn-sm" id="btnQuickSave" onclick="quickSave()">💾 Guardar</button>
+    <button class="btn btn-secondary btn-sm" onclick="saveCase()" title="Guarda y copia el texto plano para pegar en la historia clínica">📋 Copiar historia</button>
   </div>
 </div>
 
@@ -252,10 +220,11 @@ table.mx th.mx-p.mx-active{border-radius:0}
     <div class="form-grid">
       <div class="form-group"><label>Iniciales <span class="req">*</span></label><input type="text" id="iniciales" maxlength="5" placeholder="Ej: EGL" oninput="this.value=this.value.toUpperCase();updateID()"></div>
       <div class="form-group"><label>Fecha de nacimiento <span class="req">*</span></label><input type="date" id="fechaNac" onchange="calcularEdad();updateID()"></div>
-      <div class="form-group"><label>Edad (calculada)</label><input type="number" id="edad" readonly style="background:#f9f9f9"></div>
+      <div class="form-group"><label>Edad (calculada)</label><input type="number" id="edad" readonly style="background:#f9f9f9"><small id="edadMesesHint" style="font-size:11px;color:var(--text-muted)"></small></div>
+      <div class="form-group" id="edadPedWarnBox" style="display:none;grid-column:span 2"></div>
       <div class="form-group" id="edadVacunaWarnBox" style="display:none;grid-column:span 2">
         <div style="border:1px solid #e59866;background:#fef5ec;border-radius:8px;padding:10px 14px;font-size:12px;color:#7d3c0a">
-          <strong>Edad ≥65 años — valorar vacunas vivas individualmente</strong><br>
+          <strong>👴 Edad ≥65 años — valorar vacunas vivas individualmente</strong><br>
           La <strong>fiebre amarilla</strong> tiene mayor riesgo de enfermedad viscerotrópica grave (YEL-AVD) en mayores de 65 años. La <strong>tifoidea oral (Ty21a)</strong> requiere también valoración individualizada. Evaluar siempre riesgo-beneficio según destino.
         </div>
       </div>
@@ -270,7 +239,7 @@ table.mx th.mx-p.mx-active{border-radius:0}
       </div>
     </div>
     <div id="embarazoSection" class="hidden" style="margin-top:16px">
-      <div class="alert alert-warning">Paciente de sexo femenino en edad fértil</div>
+      <div class="alert alert-warning">⚠️ Paciente de sexo femenino en edad fértil</div>
       <div class="form-group">
         <label>Posibilidad de embarazo</label>
         <div class="radio-group" id="embarazoGroup">
@@ -335,6 +304,26 @@ table.mx th.mx-p.mx-active{border-radius:0}
       </div>
       <div id="apVacunaWarn"></div>
     </div>
+    <div class="form-grid" style="margin-top:14px">
+      <div class="form-group">
+        <label>¿Ha pasado hepatitis A?</label>
+        <div class="radio-group" id="hepAPasadaGroup">
+          <div class="radio-chip" onclick="selectRadio('hepAPasada','Si',this)">Sí</div>
+          <div class="radio-chip" onclick="selectRadio('hepAPasada','No',this)">No</div>
+          <div class="radio-chip" onclick="selectRadio('hepAPasada','No sabe',this)">No sabe</div>
+        </div>
+        <input type="hidden" id="hepAPasada" value="">
+      </div>
+      <div class="form-group">
+        <label>¿Ha pasado dengue?</label>
+        <div class="radio-group" id="denguePasadoGroup">
+          <div class="radio-chip" onclick="selectRadio('denguePasado','Si',this)">Sí</div>
+          <div class="radio-chip" onclick="selectRadio('denguePasado','No',this)">No</div>
+          <div class="radio-chip" onclick="selectRadio('denguePasado','No sabe',this)">No sabe</div>
+        </div>
+        <input type="hidden" id="denguePasado" value="">
+      </div>
+    </div>
     <div class="form-group" style="margin-top:12px"><label>Otros antecedentes relevantes</label><textarea id="otrosAP" placeholder="Especificar..."></textarea></div>
   </div>
   <div class="card">
@@ -390,7 +379,7 @@ table.mx th.mx-p.mx-active{border-radius:0}
   <div class="card">
     <div class="card-title">Fechas y duracion</div>
     <div class="form-grid cols-3">
-      <div class="form-group"><label>Fecha de consulta</label><input type="date" id="fechaConsultaInput"></div>
+      <div class="form-group"><label>Fecha de consulta</label><input type="date" id="fechaConsultaInput" onchange="updateVacunasVivasInForm()"></div>
       <div class="form-group"><label>Fecha de salida</label><input type="date" id="fechaSalida" onchange="calcularDias()"></div>
       <div class="form-group"><label>Duracion del viaje (dias)</label><input type="number" id="duracion" min="1" placeholder="dias"></div>
     </div>
@@ -419,6 +408,8 @@ table.mx th.mx-p.mx-active{border-radius:0}
         <div class="check-group" id="alojamientoGroup">
           <label class="check-chip" onclick="toggleChip(this)"><input type="checkbox" value="Hotel"> Hotel</label>
           <label class="check-chip" onclick="toggleChip(this)"><input type="checkbox" value="Hostal/pension"> Hostal/pension</label>
+          <label class="check-chip" onclick="toggleChip(this)"><input type="checkbox" value="Apartamento"> Apartamento</label>
+          <label class="check-chip" onclick="toggleChip(this)"><input type="checkbox" value="Casa de locales"> Casa de locales</label>
           <label class="check-chip" onclick="toggleChip(this)"><input type="checkbox" value="Casa familiares/amigos"> Casa familiares</label>
           <label class="check-chip" onclick="toggleChip(this)"><input type="checkbox" value="Alojamiento rural/lodge"> Rural/lodge</label>
           <label class="check-chip" onclick="toggleChip(this)"><input type="checkbox" value="Camping"> Camping</label>
@@ -528,11 +519,22 @@ table.mx th.mx-p.mx-active{border-radius:0}
   </div>
   <div class="action-bar">
     <button class="btn btn-secondary" onclick="showSection('viaje')">Atras</button>
+    <button class="btn btn-primary" onclick="showSection('plan')">Siguiente - Vacunas a administrar</button>
+  </div>
+</div>
+
+<!-- S5 VACUNAS A ADMINISTRAR -->
+<div class="tab-content" id="sec-plan">
+  <div class="section-header"><h2>Vacunas a administrar</h2><p id="planSubtitle">Marca lo que pautas o recomiendas en esta consulta</p></div>
+  <input type="hidden" id="planVac" value="">
+  <div id="planContent"></div>
+  <div class="action-bar">
+    <button class="btn btn-secondary" onclick="showSection('vacunas')">Atras</button>
     <button class="btn btn-primary" onclick="showSection('resumen')">Siguiente - Resumen</button>
   </div>
 </div>
 
-<!-- S5 RESUMEN -->
+<!-- S6 RESUMEN -->
 <div class="tab-content" id="sec-resumen">
   <div class="section-header"><h2>Resumen y outputs</h2><p>Revisa los datos y genera los documentos</p></div>
   <div id="summaryContent"></div>
@@ -541,20 +543,20 @@ table.mx th.mx-p.mx-active{border-radius:0}
     <div class="form-group"><label>Recomendaciones / observaciones del medico</label><textarea id="notasConsulta" rows="5" placeholder="Observaciones, recomendaciones especificas, incidencias..."></textarea></div>
   </div>
   <div class="action-bar" style="flex-wrap:wrap;gap:12px">
-    <button class="btn btn-secondary" onclick="showSection('vacunas')">Atras</button>
+    <button class="btn btn-secondary" onclick="showSection('plan')">Atras</button>
     <div style="flex:1"></div>
     <button class="btn btn-secondary" onclick="generatePrompt()">Generar prompt para Claude</button>
-    <button class="btn btn-secondary hidden" id="btnGroupPrompt" onclick="generateGroupPrompt()">Prompt de grupo</button>
+    <button class="btn btn-secondary hidden" id="btnGroupPrompt" onclick="generateGroupPrompt()">👥 Prompt de grupo</button>
     <button class="btn btn-secondary" id="btnWord" onclick="generateWord()">Informe Word</button>
-    <button class="btn btn-accent hidden" id="btnSaveGroup" onclick="saveGroup()">Guardar grupo</button>
-    <button class="btn btn-primary" id="btnSave" onclick="saveCase()">Guardar y copiar para historia</button>
+    <button class="btn btn-accent hidden" id="btnSaveGroup" onclick="saveGroup()">👥 Guardar grupo</button>
+    <button class="btn btn-primary" id="btnSave" onclick="saveCase()">💾 Guardar y copiar para historia</button>
   </div>
   <div id="historiaSection" class="hidden" style="margin-top:20px">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
         <div class="card-title" id="historiaTitle" style="margin:0;border:none">Texto para la historia clínica</div>
         <span id="autosaveStatus" style="font-size:12px;color:var(--text-muted);margin-left:auto"></span>
-        <button class="btn btn-accent btn-sm" onclick="copyHistoria()">Copiar</button>
+        <button class="btn btn-accent btn-sm" onclick="copyHistoria()">📋 Copiar</button>
       </div>
       <textarea id="historiaText" readonly rows="16" style="font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.55;background:#fbfaf7;resize:vertical"></textarea>
       <p style="font-size:11px;color:var(--text-muted);margin-top:6px">Texto plano, sin formato, listo para pegar en el campo de texto libre. Se actualiza solo si cambias algo del caso.</p>
@@ -589,12 +591,12 @@ table.mx th.mx-p.mx-active{border-radius:0}
   <div class="card" style="background:#f9f9f7;border-style:dashed">
     <div class="card-title">Leyenda de niveles de riesgo</div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px">
-      <span style="background:#fdecea;border:1px solid #f0c0bb;padding:4px 10px;border-radius:3px;color:#c0392b;font-weight:600">ALTO — MAM + QP</span>
-      <span style="background:#fef9ec;border:1px solid #f0d060;padding:4px 10px;border-radius:3px;color:#7a5c00;font-weight:600">MODERADO — MAM + valorar TREM</span>
-      <span style="background:#eafaf1;border:1px solid #82d8a0;padding:4px 10px;border-radius:3px;color:#1a6b3a;font-weight:600">BAJO — MAM</span>
-      <span style="background:#e8f0eb;border:1px solid #b5d4be;padding:4px 10px;border-radius:3px;color:#1a3a2a;font-weight:600">MUY BAJO — MAM</span>
-      <span style="background:#f0f0f0;border:1px solid #ccc;padding:4px 10px;border-radius:3px;color:#555;font-weight:600">ELIMINACION / LIBRE</span>
-      <span style="background:#fff;border:1px solid #ccc;padding:4px 10px;border-radius:3px;color:#888;font-weight:600">SIN RIESGO</span>
+      <span style="background:#fdecea;border:1px solid #f0c0bb;padding:4px 12px;border-radius:20px;color:#c0392b;font-weight:600">ALTO — MAM + QP</span>
+      <span style="background:#fef9ec;border:1px solid #f0d060;padding:4px 12px;border-radius:20px;color:#7a5c00;font-weight:600">MODERADO — MAM + valorar TREM</span>
+      <span style="background:#eafaf1;border:1px solid #82d8a0;padding:4px 12px;border-radius:20px;color:#1a6b3a;font-weight:600">BAJO — MAM</span>
+      <span style="background:#e8f0eb;border:1px solid #b5d4be;padding:4px 12px;border-radius:20px;color:#1a3a2a;font-weight:600">MUY BAJO — MAM</span>
+      <span style="background:#f0f0f0;border:1px solid #ccc;padding:4px 12px;border-radius:20px;color:#555;font-weight:600">ELIMINACION / LIBRE</span>
+      <span style="background:#fff;border:1px solid #ccc;padding:4px 12px;border-radius:20px;color:#888;font-weight:600">SIN RIESGO</span>
     </div>
     <p style="font-size:11px;color:var(--text-muted);margin-top:10px">QP = quimioprofilaxis (A/P, doxiciclina o mefloquina segun indicacion). TREM = tratamiento de emergencia. MAM = medidas antimosquito.</p>
   </div>
@@ -604,8 +606,9 @@ table.mx th.mx-p.mx-active{border-radius:0}
 <div class="tab-content" id="sec-db">
   <div class="section-header"><h2>Base de datos de casos</h2><p>Registro acumulativo anonimizado</p></div>
   <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
-    <input type="text" id="dbSearch" class="db-search" placeholder="Buscar por ID, iniciales, fecha nac., destino, fecha…" oninput="loadDB()">
+    <input type="text" id="dbSearch" class="db-search" placeholder="🔍 Buscar por ID, iniciales, fecha nac., destino, fecha…" oninput="loadDB()">
     <button class="btn btn-primary" onclick="exportCSV()">Exportar todo a CSV</button>
+    <button class="btn btn-secondary" onclick="exportBackup()">Copia de seguridad (JSON)</button>
     <button class="btn btn-secondary" onclick="loadDB()">Actualizar</button>
     <button class="btn btn-danger" onclick="confirmClearDB()">Borrar base de datos</button>
     <span id="dbStats" style="line-height:36px;font-size:13px;color:var(--text-muted);margin-left:auto"></span>
@@ -627,7 +630,7 @@ table.mx th.mx-p.mx-active{border-radius:0}
 <!-- Word Download Modal -->
 <div id="wordModalOverlay" class="modal-overlay hidden">
   <div class="modal" style="max-width:460px;text-align:center">
-    <div style="font-size:48px;margin-bottom:12px"></div>
+    <div style="font-size:48px;margin-bottom:12px">📄</div>
     <h3 style="margin-bottom:8px">Informe generado</h3>
     <p style="font-size:12px;color:var(--text-muted);margin-bottom:4px" id="wordModalFileName"></p>
     <div style="background:#fef9ec;border:1px solid #f0d060;border-radius:8px;padding:12px;margin:16px 0;font-size:13px;color:#7a5c00;text-align:left">
@@ -638,7 +641,7 @@ table.mx th.mx-p.mx-active{border-radius:0}
     </div>
     <button id="wordOpenBtn" style="display:inline-block;background:var(--primary);color:white;padding:12px 28px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:15px;margin-bottom:16px;font-family:inherit"
       onclick="wordOpenInTab()">
-      Abrir documento
+      📄 Abrir documento
     </button>
     <br>
     <button class="btn btn-secondary btn-sm" onclick="document.getElementById('wordModalOverlay').classList.add('hidden')" style="margin-top:8px">Cerrar</button>
@@ -653,6 +656,14 @@ table.mx th.mx-p.mx-active{border-radius:0}
       <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
       <button class="btn btn-danger" id="modalConfirmBtn">Confirmar</button>
     </div>
+  </div>
+</div>
+<div id="fileOverlay" class="modal-overlay hidden">
+  <div class="modal file-modal">
+    <h3>¿Dónde guardar los datos de los pacientes?</h3>
+    <p>Los casos se guardan en un <strong>archivo .json de tu ordenador</strong> (elige una carpeta protegida o cifrada), no en el almacenamiento del navegador. Así no se pierden al limpiar cookies ni dependen de Chrome. El navegador solo recuerda la ubicación del archivo, no su contenido.</p>
+    <div class="opts" id="fileOpts"></div>
+    <p id="fileErr" style="color:var(--danger);margin:12px 0 0"></p>
   </div>
 </div>
 <div id="toast" style="position:fixed;bottom:24px;right:24px;background:var(--primary);color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;display:none;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.2)"></div>
@@ -940,7 +951,7 @@ function showSection(name){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('sec-'+name).classList.add('active');
   const n=document.getElementById('nav-'+name);if(n)n.classList.add('active');
-  const isForm=['paciente','antecedentes','viaje','vacunas','resumen'].includes(name);
+  const isForm=FORM_SECTIONS.includes(name);
   document.querySelectorAll('.step-tab').forEach(t=>t.classList.toggle('active',t.dataset.sec===name));
   ['stepBar','groupBar'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('hidden',!isForm);});
   if(name==='resumen')buildSummary();
@@ -980,6 +991,8 @@ function calcularEdad(){
   const m=hoy.getMonth()-nac.getMonth();
   if(m<0||(m===0&&hoy.getDate()<nac.getDate()))e--;
   document.getElementById('edad').value=e;
+  const mH=document.getElementById('edadMesesHint');
+  if(mH){const mm=edadMeses(fn,todayISO());mH.textContent=(mm!=null&&mm>=0&&mm<24)?mm+(mm===1?' mes':' meses'):'';}
   // Age >=65 warning in form
   const edadBox=document.getElementById('edadVacunaWarnBox');
   if(edadBox) edadBox.style.display=e>=65?'block':'none';
@@ -993,6 +1006,20 @@ function updateID(){
   const fechaStr=fn?fn.replace(/-/g,''):'????????';
   const sexo=document.getElementById('sexo').value||'?';
   document.getElementById('caseIDDisplay').textContent=ini+'-'+fechaStr+sexo;
+  renderStickyPatient();
+}
+// Iniciales y edad fijas en la barra superior
+function renderStickyPatient(){
+  const el=document.getElementById('stickyPatient');if(!el)return;
+  const ini=document.getElementById('iniciales').value.trim();
+  const fn=document.getElementById('fechaNac').value;
+  const ed=document.getElementById('edad').value;
+  const sx=document.getElementById('sexo').value;
+  if(!ini&&!fn){el.classList.add('hidden');el.innerHTML='';return;}
+  const edT=fn?edadTexto({fechaNac:fn,edad:ed,fechaConsultaISO:document.getElementById('fechaConsultaInput').value||todayISO()}):'';
+  const meta=[edT,SEXO_TXT[sx]||''].filter(Boolean).join(', ');
+  el.innerHTML='👤 '+escH(ini||'¿?')+(meta?' <small>'+escH(meta)+'</small>':'');
+  el.classList.remove('hidden');
 }
 function toggleEmbarazo(){
   const sexo=document.getElementById('sexo').value;
@@ -1009,6 +1036,21 @@ function updateVacunasVivasInForm(){
   const edad=parseInt(document.getElementById('edad').value)||0;
   const apInmuno=['Inmunodeficiencia primaria','VIH','Neoplasia activa','Trasplante'];
   const apMarcados=getChecked('apGroup').filter(a=>apInmuno.includes(a));
+
+  // Restricciones por edad (pediatría)
+  const pedBox=document.getElementById('edadPedWarnBox');
+  if(pedBox){
+    const fn=document.getElementById('fechaNac').value;
+    const ref=document.getElementById('fechaConsultaInput').value||todayISO();
+    const r=restriccionesEdad(fn,ref);
+    if(r.length){
+      pedBox.innerHTML=`<div style="border:1px solid #f0c0bb;background:#fdecea;border-radius:8px;padding:10px 14px;font-size:12px;color:#922b21">
+        <strong>🚫 Vacunas que NO se pueden administrar por edad (${escH(edadTexto({fechaNac:fn,fechaConsultaISO:ref,edad:document.getElementById('edad').value}))})</strong><br>
+        ${r.map(x=>'• '+escH(x.v)+' ('+x.lim+')').join('<br>')}
+      </div>`;
+      pedBox.style.display='block';
+    } else {pedBox.innerHTML='';pedBox.style.display='none';}
+  }
 
   // Embarazo warning
   const ewDiv=document.getElementById('embarazoVacunaWarn');
@@ -1071,9 +1113,17 @@ function removeDestino(idx){
   const c=JSON.parse(document.getElementById('destinos').value||'[]');c.splice(idx,1);
   document.getElementById('destinos').value=JSON.stringify(c);renderDestinos(c);
 }
+// Un destino se guarda como "Pais" o "Pais - Region"
+function splitDest(s){s=String(s||'');const i=s.indexOf(' - ');return i<0?{pais:s.trim(),region:''}:{pais:s.slice(0,i).trim(),region:s.slice(i+3).trim()};}
+function joinDest(p,r){r=String(r||'').trim();return r?p+' - '+r:p;}
+function setDestinoRegion(idx,val){
+  const c=JSON.parse(document.getElementById('destinos').value||'[]');if(!c[idx])return;
+  c[idx]=joinDest(splitDest(c[idx]).pais,val);
+  document.getElementById('destinos').value=JSON.stringify(c);
+}
 function renderDestinos(list){
   const container=document.getElementById('destinosList');
-  let html=list.map((d,i)=>`<div class="destino-item"><span>🌍</span><span class="destino-name">${d}</span><button onclick="removeDestino(${i})">✕</button></div>`).join('');
+  let html=list.map((d,i)=>{const x=splitDest(d);return `<div class="destino-item"><span>🌍</span><span class="destino-name">${escH(x.pais)}</span><input type="text" class="destino-region" value="${escH(x.region)}" placeholder="Región / zona (opcional, se puede añadir ahora)" oninput="setDestinoRegion(${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button onclick="removeDestino(${i})" title="Quitar destino">✕</button></div>`;}).join('');
   // Malaria warnings per destination
   const warnings=[];
   list.forEach(d=>{
@@ -1190,6 +1240,8 @@ function collectData(){
     otrasAlergias:document.getElementById('otrasAlergias').value,
     ap:getChecked('apGroup'),
     otrosAP:document.getElementById('otrosAP').value,
+    hepAPasada:document.getElementById('hepAPasada').value,
+    denguePasado:document.getElementById('denguePasado').value,
     inmunosupresor:document.getElementById('inmunosupresor').value||'No',
     medicacion:document.getElementById('medicacion').value,
     calendarioVacunal:document.getElementById('calendarioVacunal').value||'No especificado',
@@ -1209,6 +1261,7 @@ function collectData(){
     quimioPreviaFarmaco:document.getElementById('quimioPreviaFarmaco').value,
     quimioTolerancia:document.getElementById('quimioTolerancia').value,
     quimioEA:document.getElementById('quimioEA').value,
+    planVac:getPlan(),
     notasConsulta:document.getElementById('notasConsulta').value
   };
 }
@@ -1287,6 +1340,41 @@ function buildVacunasVivasWarning(d){
   </div>`;
 }
 
+// ══════════════════════════════════════════
+// RESTRICCIONES POR EDAD (pediatría)
+// ══════════════════════════════════════════
+function edadMeses(fn,refISO){
+  if(!fn)return null;
+  const n=String(fn).split('-').map(Number),r=String(refISO||todayISO()).split('-').map(Number);
+  if(n.length!==3||r.length!==3||n.some(isNaN)||r.some(isNaN))return null;
+  let m=(r[0]-n[0])*12+(r[1]-n[1]);if(r[2]<n[2])m--;
+  return m;
+}
+function restriccionesEdad(fn,refISO){
+  const m=edadMeses(fn,refISO);
+  if(m==null||m<0||m>=60)return [];
+  const out=[];
+  if(m<9)out.push({v:'Fiebre amarilla',lim:'<9 meses'});
+  if(m<12)out.push({v:'Hepatitis A',lim:'<1 año'});
+  if(m<24)out.push({v:'Fiebre tifoidea (inyectable y oral)',lim:'<2 años'});
+  if(m<48)out.push({v:'Dengue',lim:'<4 años'});
+  if(m>=24)out.push({v:'Fiebre tifoidea oral (Ty21a)',lim:'<5 años'});
+  return out;
+}
+function restrEdadTxt(d){return restriccionesEdad(d.fechaNac,d.fechaConsultaISO).map(x=>x.v+' ('+x.lim+')').join(', ');}
+function edadTexto(d){
+  const m=edadMeses(d.fechaNac,d.fechaConsultaISO||todayISO());
+  if(m!=null&&m>=0&&m<24)return m+(m===1?' mes':' meses');
+  return (d.edad!==''&&d.edad!=null)?d.edad+' años':'Edad no consta';
+}
+function buildRestriccionesEdadBlock(d){
+  const r=restriccionesEdad(d.fechaNac,d.fechaConsultaISO);if(!r.length)return '';
+  return `<div class="summary-block" style="border-color:#f0c0bb;background:#fdecea">
+    <h3 style="color:#c0392b">🚫 Vacunas que no se pueden administrar por edad (${escH(edadTexto(d))})</h3>
+    ${r.map(x=>`<div class="summary-row"><span class="summary-key">${escH(x.v)}</span><span>No administrar (${x.lim})</span></div>`).join('')}
+  </div>`;
+}
+
 function buildSummary(){
   const d=collectData();
   let diasHtml='';
@@ -1316,6 +1404,7 @@ function buildSummary(){
     </div>
     <div class="summary-block"><h3>Antecedentes</h3>
       <div class="summary-row"><span class="summary-key">Patologias</span><span>${d.ap.length?d.ap.join(', '):'Sin patologias relevantes'}</span></div>
+      <div class="summary-row"><span class="summary-key">Hepatitis A / dengue pasados</span><span>${escH((SINO_TXT[d.hepAPasada]||'no consta')+' / '+(SINO_TXT[d.denguePasado]||'no consta'))}</span></div>
       <div class="summary-row"><span class="summary-key">Inmunosupresor</span><span>${d.inmunosupresor}</span></div>
       <div class="summary-row"><span class="summary-key">Calendario vacunal</span><span>${d.calendarioVacunal}</span></div>
     </div>
@@ -1327,7 +1416,9 @@ function buildSummary(){
       <div class="summary-row"><span class="summary-key">Actividades riesgo</span><span>${d.actividades.join(', ')||'Ninguna'}</span></div>
     </div>
     ${malariaHtml?`<div class="summary-block" style="border-color:#f0d060;background:#fef9ec"><h3 style="color:#7a5c00">🦟 Malaria por destino (SEMTSI 2025)</h3>${malariaHtml}</div>`:''}
+    ${buildRestriccionesEdadBlock(d)}
     ${buildVacunasVivasWarning(d)}
+    ${buildPlanSummary(d)}
     <div class="summary-block"><h3>Vacunas previas</h3>
       <div class="summary-row"><span class="summary-key">Vacunas</span><span>${d.vacunasViajero.length?d.vacunasViajero.join('; '):'Ninguna documentada'}</span></div>
       <div class="summary-row"><span class="summary-key">Quimioprofilaxis</span><span>${d.quimioPrevia}${d.quimioPreviaFarmaco?' - '+d.quimioPreviaFarmaco:''}${d.quimioTolerancia?' ('+d.quimioTolerancia+')':''}</span></div>
@@ -1364,7 +1455,7 @@ function generatePrompt(){
       malariaSection='\n===========================================\nINFO MALARIA POR DESTINO (SEMTSI 2025)\n===========================================\n'+lines.join('\n');
     }
   }
-  const prompt='Eres un experto en medicina del viajero. Analiza los siguientes datos de un paciente y proporciona recomendaciones de vacunacion y quimioprofilaxis antipaludica, basadas en las guias vigentes (MSC/CCAES, CDC Yellow Book, WHO International Travel and Health).\n\n===========================================\nDATOS DEL PACIENTE\n===========================================\nID anonimizado: '+d.id+'\nEdad: '+d.edad+' anios | Sexo: '+d.sexo+'\nEmbarazo/lactancia: '+d.embarazo+'\n\nALERGIAS:\n- Farmacos: '+(d.alergiasFarmacos||'Ninguna conocida')+'\n- Excipientes de vacunas: '+(d.alergExcipientes.length?d.alergExcipientes.join(', '):'Ninguno conocido')+'\n- Otras: '+(d.otrasAlergias||'Ninguna')+'\n\nANTECEDENTES:\n'+(d.ap.length?d.ap.map(function(a){return '- '+a;}).join('\n'):'- Sin patologias relevantes')+(d.otrosAP?'\n- '+d.otrosAP:'')+'\n\nTRATAMIENTO:\n- Inmunosupresores: '+d.inmunosupresor+'\n- Medicacion relevante: '+(d.medicacion||'Ninguna')+'\n\nCALENDARIO VACUNAL INFANTIL: '+d.calendarioVacunal+(d.calendarioNotas?'\n  Notas: '+d.calendarioNotas:'')+'\n\n===========================================\nDATOS DEL VIAJE'+diasStr+'\n===========================================\nDestinos: '+(d.destinos.join(' / ')||'No especificado')+'\nFecha salida: '+(d.fechaSalida||'No especificada')+'\nDuracion: '+(d.duracion?d.duracion+' dias':'No especificada')+'\nTipo de viaje: '+(d.tipoViaje.join(', ')||'No especificado')+'\nAlojamiento: '+(d.alojamiento.join(', ')||'No especificado')+'\nAlimentacion: '+(d.alimentacion.join(', ')||'No especificado')+'\nActividades de riesgo:\n'+(d.actividades.length?d.actividades.map(function(a){return '- '+a;}).join('\n'):'- Ninguna especificada')+(d.otrasActividades?'\n- '+d.otrasActividades:'')+'\nConsulta previa del viajero: '+d.consultaPrevia+(d.notasConsultaPrevia?'\n  Notas: '+d.notasConsultaPrevia:'')+malariaSection+'\n\n===========================================\nVACUNACION PREVIA DEL VIAJERO\n===========================================\nVacunas documentadas: '+(d.vacunasViajero.length?d.vacunasViajero.join(', '):'Ninguna')+(d.notasVacunasPrevias?'\nNotas: '+d.notasVacunasPrevias:'')+'\nQuimioprofilaxis paludica previa: '+d.quimioPrevia+(d.quimioPreviaFarmaco?' ('+d.quimioPreviaFarmaco+')':'')+(d.quimioTolerancia?' - Tolerancia: '+d.quimioTolerancia:'')+(d.quimioEA?' - EA: '+d.quimioEA:'')+'\n\n===========================================\nSOLICITUD\n===========================================\nPor favor indica:\n1. VACUNAS RECOMENDADAS:\n   a) Obligatorias (certificado internacional exigible)\n   b) Recomendadas segun destino y perfil\n   c) A considerar segun actividades/riesgo especifico\n   d) Contraindicadas o con precauciones en este paciente\n2. QUIMIOPROFILAXIS ANTIMALARIA (si aplica):\n   - Indicacion segun destino (ver info SEMTSI 2025 incluida arriba)\n   - Farmaco de eleccion y alternativas (considerando tolerancia previa)\n   - Posologia y duracion\n3. CONSIDERACIONES ESPECIALES dado el perfil clinico\n4. Priorizacion teniendo en cuenta los '+(d.diasHastaSalida!==null?d.diasHastaSalida+' dias disponibles':'dias disponibles')+' hasta la salida';
+  const prompt='Eres un experto en medicina del viajero. Analiza los siguientes datos de un paciente y proporciona recomendaciones de vacunacion y quimioprofilaxis antipaludica, basadas en las guias vigentes (MSC/CCAES, CDC Yellow Book, WHO International Travel and Health).\n\n===========================================\nDATOS DEL PACIENTE\n===========================================\nID anonimizado: '+d.id+'\nEdad: '+edadTexto(d)+' | Sexo: '+d.sexo+'\nEmbarazo/lactancia: '+d.embarazo+(restrEdadTxt(d)?'\nVACUNAS NO ADMINISTRABLES POR EDAD: '+restrEdadTxt(d):'')+'\n\nALERGIAS:\n- Farmacos: '+(d.alergiasFarmacos||'Ninguna conocida')+'\n- Excipientes de vacunas: '+(d.alergExcipientes.length?d.alergExcipientes.join(', '):'Ninguno conocido')+'\n- Otras: '+(d.otrasAlergias||'Ninguna')+'\n\nANTECEDENTES:\n'+(d.ap.length?d.ap.map(function(a){return '- '+a;}).join('\n'):'- Sin patologias relevantes')+(d.otrosAP?'\n- '+d.otrosAP:'')+(infPreviasTxt(d)?'\n- '+infPreviasTxt(d):'')+'\n\nTRATAMIENTO:\n- Inmunosupresores: '+d.inmunosupresor+'\n- Medicacion relevante: '+(d.medicacion||'Ninguna')+'\n\nCALENDARIO VACUNAL INFANTIL: '+d.calendarioVacunal+(d.calendarioNotas?'\n  Notas: '+d.calendarioNotas:'')+'\n\n===========================================\nDATOS DEL VIAJE'+diasStr+'\n===========================================\nDestinos: '+(d.destinos.join(' / ')||'No especificado')+'\nFecha salida: '+(d.fechaSalida||'No especificada')+'\nDuracion: '+(d.duracion?d.duracion+' dias':'No especificada')+'\nTipo de viaje: '+(d.tipoViaje.join(', ')||'No especificado')+'\nAlojamiento: '+(d.alojamiento.join(', ')||'No especificado')+'\nAlimentacion: '+(d.alimentacion.join(', ')||'No especificado')+'\nActividades de riesgo:\n'+(d.actividades.length?d.actividades.map(function(a){return '- '+a;}).join('\n'):'- Ninguna especificada')+(d.otrasActividades?'\n- '+d.otrasActividades:'')+'\nConsulta previa del viajero: '+d.consultaPrevia+(d.notasConsultaPrevia?'\n  Notas: '+d.notasConsultaPrevia:'')+malariaSection+'\n\n===========================================\nVACUNACION PREVIA DEL VIAJERO\n===========================================\nVacunas documentadas: '+(d.vacunasViajero.length?d.vacunasViajero.join(', '):'Ninguna')+(d.notasVacunasPrevias?'\nNotas: '+d.notasVacunasPrevias:'')+'\nQuimioprofilaxis paludica previa: '+d.quimioPrevia+(d.quimioPreviaFarmaco?' ('+d.quimioPreviaFarmaco+')':'')+(d.quimioTolerancia?' - Tolerancia: '+d.quimioTolerancia:'')+(d.quimioEA?' - EA: '+d.quimioEA:'')+'\n\n===========================================\nSOLICITUD\n===========================================\nPor favor indica:\n1. VACUNAS RECOMENDADAS:\n   a) Obligatorias (certificado internacional exigible)\n   b) Recomendadas segun destino y perfil\n   c) A considerar segun actividades/riesgo especifico\n   d) Contraindicadas o con precauciones en este paciente\n2. QUIMIOPROFILAXIS ANTIMALARIA (si aplica):\n   - Indicacion segun destino (ver info SEMTSI 2025 incluida arriba)\n   - Farmaco de eleccion y alternativas (considerando tolerancia previa)\n   - Posologia y duracion\n3. CONSIDERACIONES ESPECIALES dado el perfil clinico\n4. Priorizacion teniendo en cuenta los '+(d.diasHastaSalida!==null?d.diasHastaSalida+' dias disponibles':'dias disponibles')+' hasta la salida';
 
   document.getElementById('promptTitle').textContent='Prompt para Claude — '+d.id;
   document.getElementById('promptText').textContent=prompt;
@@ -1451,6 +1542,7 @@ function generateWord(){
       wLabelValue('Edad',d.edad+' anios'),
       wLabelValue('Sexo',d.sexo),
       wLabelValue('Embarazo / lactancia',d.embarazo),
+      restrEdadTxt(d)?wLabelValue('Vacunas no administrables por edad',restrEdadTxt(d)):'',
       wEmpty(),
 
       // 2. Alergias
@@ -1464,6 +1556,7 @@ function generateWord(){
       wPara('3. ANTECEDENTES PATOLOGICOS Y TRATAMIENTO',{bold:true,size:26,color:'1a3a2a',spaceBefore:240,spaceAfter:160,borderBottom:true}),
       wLabelValue('Patologias de base',d.ap.length?d.ap.join(', '):'Sin patologias relevantes'),
       d.otrosAP?wLabelValue('Otros antecedentes',d.otrosAP):'',
+      infPreviasTxt(d)?wLabelValue('Infecciones previas',infPreviasTxt(d)):'',
       wLabelValue('Inmunosupresores',d.inmunosupresor),
       wLabelValue('Medicacion relevante',d.medicacion||'Ninguna'),
       wLabelValue('Calendario vacunal infantil',d.calendarioVacunal+(d.calendarioNotas?' - '+d.calendarioNotas:'')),
@@ -1621,8 +1714,136 @@ function renderSaveStatus(){
   const b=document.getElementById('btnQuickSave');
   if(b)b.textContent=m.uid&&!m.dirty?'✓ Guardado':'💾 Guardar';
 }
-function getDB(){try{return JSON.parse(localStorage.getItem('consultaViajero_db')||'[]');}catch{return[];}}
-function saveDB(db){localStorage.setItem('consultaViajero_db',JSON.stringify(db));}
+// ── Almacenamiento ──
+// Modo 'file': los datos viven en un archivo .json del disco (File System Access API; Chrome/Edge).
+// Modo 'ls': respaldo en localStorage del navegador (Firefox/Safari o si se elige expresamente).
+// Modo 'pending': arrancando, a la espera de que se conecte el archivo.
+const LS_DB='consultaViajero_db',LS_SESSION='consultaViajero_session';
+const FSA=typeof window.showSaveFilePicker==='function'&&typeof window.showOpenFilePicker==='function';
+const FILE_TYPES=[{description:'Datos de Consulta del Viajero (.json)',accept:{'application/json':['.json']}}];
+let STORE={mode:'pending',handle:null,name:'',error:null};
+let DBMEM=[],SESSMEM=null,_wTimer=null,_wPending=0,_wChain=Promise.resolve();
+function getDB(){
+  if(STORE.mode==='file')return JSON.parse(JSON.stringify(DBMEM));
+  if(STORE.mode==='pending')return [];
+  try{return JSON.parse(localStorage.getItem(LS_DB)||'[]');}catch{return[];}
+}
+function saveDB(db){
+  if(STORE.mode==='file'){DBMEM=db;scheduleFileWrite();return;}
+  if(STORE.mode==='pending'){showToast('Conecta primero el archivo de datos');return;}
+  localStorage.setItem(LS_DB,JSON.stringify(db));
+}
+function scheduleFileWrite(){
+  _wPending++;setStoreChip();
+  clearTimeout(_wTimer);_wTimer=setTimeout(flushFile,500);
+}
+function flushFile(){
+  clearTimeout(_wTimer);
+  _wChain=_wChain.then(async()=>{
+    if(STORE.mode!=='file'||!_wPending)return;
+    const n=_wPending;
+    try{
+      const payload=JSON.stringify({app:'consulta-viajero',version:1,guardado:new Date().toISOString(),db:DBMEM,session:SESSMEM},null,1);
+      const w=await STORE.handle.createWritable();
+      await w.write(payload);await w.close();
+      STORE.error=null;
+    }catch(e){STORE.error=(e&&e.message)||String(e);}
+    _wPending=STORE.error?_wPending:_wPending-n;
+    setStoreChip();
+  });
+  return _wChain;
+}
+function setStoreChip(){
+  const c=document.getElementById('fileStatus');if(!c)return;
+  if(STORE.mode==='file'){
+    if(STORE.error){c.className='store-chip warn';c.textContent='⚠ Error al escribir en el archivo';c.title=STORE.error;}
+    else{c.className='store-chip ok';c.textContent=(_wPending?'Guardando… ':'💾 ')+STORE.name;c.title='Los datos se guardan en este archivo de tu disco. Pulsa para cambiarlo.';}
+  } else if(STORE.mode==='ls'){
+    c.className='store-chip warn';c.textContent='⚠ Datos solo en el navegador';
+    c.title=FSA?'Pulsa para guardar en un archivo de tu disco.':'Este navegador no permite guardar en archivo. Usa Chrome o Edge.';
+  } else {c.className='store-chip';c.textContent='Conectando…';c.title='';}
+}
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('consultaViajero_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbGet(k){const d=await idbOpen();return new Promise((res,rej)=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function idbSet(k,v){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+async function attachHandle(h){
+  let perm=await h.queryPermission({mode:'readwrite'});
+  if(perm!=='granted')perm=await h.requestPermission({mode:'readwrite'});
+  if(perm!=='granted')throw new Error('Permiso denegado sobre el archivo');
+  const txt=await (await h.getFile()).text();
+  let data=null;
+  if(txt.trim()){
+    try{data=JSON.parse(txt);}catch{throw new Error('El archivo no es un JSON válido');}
+    if(!data||!Array.isArray(data.db))throw new Error('El archivo no tiene el formato de esta app');
+  }
+  // Datos antiguos que hubiera en el navegador (localStorage): se añaden al archivo y se borran del navegador
+  let legacy=[];try{legacy=JSON.parse(localStorage.getItem(LS_DB)||'[]');}catch{}
+  let db=data?data.db:[];let borrarLS=true;
+  const nuevos=legacy.filter(c=>c&&!db.some(x=>x.uid===c.uid));
+  if(nuevos.length&&!data){db=legacy;}
+  else if(nuevos.length){
+    if(confirm('Hay '+nuevos.length+' caso(s) en el almacenamiento del navegador que no están en este archivo. ¿Añadirlos al archivo y borrarlos del navegador?'))db=db.concat(nuevos);
+    else borrarLS=false;
+  }
+  let lsSess=null;try{lsSess=JSON.parse(localStorage.getItem(LS_SESSION)||'null');}catch{}
+  STORE={mode:'file',handle:h,name:h.name,error:null};
+  DBMEM=db;SESSMEM=data?data.session||null:lsSess;
+  _wPending=1;await flushFile();
+  if(STORE.error){const e=STORE.error;STORE={mode:'pending',handle:null,name:'',error:null};throw new Error('No se pudo escribir en el archivo: '+e);}
+  // Verificar lectura antes de borrar nada del navegador
+  const back=JSON.parse(await (await h.getFile()).text());
+  if(!back||!Array.isArray(back.db)||back.db.length!==DBMEM.length)throw new Error('La verificación del archivo ha fallado');
+  if(borrarLS){try{localStorage.removeItem(LS_DB);localStorage.removeItem(LS_SESSION);}catch{}}
+  try{await idbSet('handle',h);}catch{}
+  setStoreChip();
+}
+function fileOverlay(show,handleName){
+  const o=document.getElementById('fileOverlay'),opts=document.getElementById('fileOpts');
+  document.getElementById('fileErr').textContent='';
+  if(!show){o.classList.add('hidden');return;}
+  opts.innerHTML=(handleName?'<button class="btn btn-primary" onclick="pickFile(\'reconnect\')">↻ Reconectar «'+escH(handleName)+'»</button>':'')
+    +'<button class="btn '+(handleName?'btn-secondary':'btn-primary')+'" onclick="pickFile(\'create\')">➕ Crear archivo de datos nuevo</button>'
+    +'<button class="btn btn-secondary" onclick="pickFile(\'open\')">📂 Abrir un archivo de datos existente</button>'
+    +'<button class="btn btn-secondary" onclick="pickFile(\'browser\')" style="color:var(--danger)">Seguir sin archivo (datos solo en el navegador, no recomendado)</button>';
+  o.classList.remove('hidden');
+}
+let _pendingHandle=null,_afterConnect=null;
+async function pickFile(kind){
+  const err=document.getElementById('fileErr');err.textContent='';
+  try{
+    if(kind==='browser'){STORE={mode:'ls',handle:null,name:'',error:null};fileOverlay(false);setStoreChip();return _afterConnect&&_afterConnect();}
+    let h;
+    if(kind==='reconnect')h=_pendingHandle;
+    else if(kind==='create')h=await showSaveFilePicker({suggestedName:'consulta_viajero_datos.json',types:FILE_TYPES});
+    else [h]=await showOpenFilePicker({types:FILE_TYPES});
+    await attachHandle(h);
+    fileOverlay(false);
+    if(_afterConnect)_afterConnect();
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    err.textContent=(e&&e.message)||String(e);
+  }
+}
+async function startStorage(afterConnect){
+  _afterConnect=afterConnect;
+  if(!FSA){STORE={mode:'ls',handle:null,name:'',error:null};setStoreChip();return afterConnect();}
+  setStoreChip();
+  try{_pendingHandle=await idbGet('handle')||null;}catch{_pendingHandle=null;}
+  if(_pendingHandle){
+    try{if(await _pendingHandle.queryPermission({mode:'readwrite'})==='granted'){await attachHandle(_pendingHandle);return afterConnect();}}catch(e){}
+  }
+  fileOverlay(true,_pendingHandle&&_pendingHandle.name);
+}
+async function changeStorage(){
+  if(!FSA){alert('Este navegador no permite guardar en un archivo del disco. Usa Chrome o Edge.');return;}
+  if(STORE.mode==='file'){
+    if(!confirm('Los datos están en el archivo «'+STORE.name+'». ¿Quieres cambiar a otro archivo?'))return;
+    persistSession();await flushFile();
+  }
+  try{_pendingHandle=await idbGet('handle')||null;}catch{_pendingHandle=null;}
+  _afterConnect=()=>location.reload();
+  fileOverlay(true,null);
+}
 function updateHeaderCount(){
   const n=getDB().length;
   document.getElementById('headerCaseCount').textContent=n+' caso'+(n!==1?'s':'')+' guardado'+(n!==1?'s':'');
@@ -1655,9 +1876,20 @@ function deleteCase(uid){
 }
 function exportCSV(){
   const db=getDB();if(!db.length){alert('No hay casos guardados.');return;}
-  const cols=['id','grupoId','fechaConsulta','edad','sexo','embarazo','alergiasFarmacos','alergExcipientes','ap','inmunosupresor','medicacion','calendarioVacunal','destinos','fechaSalida','diasHastaSalida','duracion','tipoViaje','alojamiento','alimentacion','actividades','consultaPrevia','vacunasViajero','quimioPrevia','quimioPreviaFarmaco','quimioTolerancia','quimioEA','notasConsulta'];
-  const header=['ID','Grupo','Fecha consulta','Edad','Sexo','Embarazo','Alergias farmacos','Excipientes','Antecedentes','Inmunosupresor','Medicacion','Calendario vacunal','Destinos','Fecha salida','Dias hasta salida','Duracion dias','Tipo viaje','Alojamiento','Alimentacion','Actividades riesgo','Consulta previa','Vacunas previas','Quimioprofilaxis previa','Farmaco quimio','Tolerancia quimio','EA quimio','Notas consulta'];
-  const rows=[header,...db.map(c=>cols.map(col=>{const v=c[col];return Array.isArray(v)?v.join('; '):(v||'');}))];
+  const cols=['id','grupoId','fechaConsulta','edad','sexo','embarazo','alergiasFarmacos','alergExcipientes','ap','hepAPasada','denguePasado','inmunosupresor','medicacion','calendarioVacunal','destinos','fechaSalida','diasHastaSalida','duracion','tipoViaje','alojamiento','alimentacion','actividades','consultaPrevia','vacunasViajero','quimioPrevia','quimioPreviaFarmaco','quimioTolerancia','quimioEA','notasConsulta'];
+  const header=['ID','Grupo','Fecha consulta','Edad','Sexo','Embarazo','Alergias farmacos','Excipientes','Antecedentes','Hepatitis A pasada','Dengue pasado','Inmunosupresor','Medicacion','Calendario vacunal','Destinos','Fecha salida','Dias hasta salida','Duracion dias','Tipo viaje','Alojamiento','Alimentacion','Actividades riesgo','Consulta previa','Vacunas previas','Quimioprofilaxis previa','Farmaco quimio','Tolerancia quimio','EA quimio','Notas consulta'];
+  // Destinos: una pareja de columnas País N / Región N por destino
+  const maxD=Math.max(1,...db.map(c=>arr(c.destinos).length));
+  const dIdx=cols.indexOf('destinos');
+  const dHead=['N destinos'];for(let k=1;k<=maxD;k++)dHead.push('Pais '+k,'Region '+k);
+  header.splice(dIdx,1,...dHead);
+  const rows=[header,...db.map(c=>{
+    const cells=cols.map(col=>{const v=c[col];return Array.isArray(v)?v.join('; '):(v==null?'':v);});
+    const ds=arr(c.destinos).map(splitDest);
+    const dc=[ds.length];for(let k=0;k<maxD;k++)dc.push(ds[k]?ds[k].pais:'',ds[k]?ds[k].region:'');
+    cells.splice(dIdx,1,...dc);
+    return cells;
+  })];
   const csv=rows.map(r=>r.map(cell=>'"'+String(cell).replace(/"/g,'""')+'"').join(',')).join('\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');
@@ -1665,11 +1897,19 @@ function exportCSV(){
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   showToast('CSV exportado');
 }
+function exportBackup(){
+  const db=getDB();if(!db.length){alert('No hay casos guardados.');return;}
+  const blob=new Blob([JSON.stringify({app:'consulta-viajero',version:1,guardado:new Date().toISOString(),db,session:null},null,1)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='consulta_viajero_copia_'+new Date().toISOString().split('T')[0]+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  showToast('Copia de seguridad descargada');
+}
 function confirmClearDB(){
   document.getElementById('modalTitle').textContent='Borrar toda la base de datos?';
   document.getElementById('modalMsg').textContent='Se eliminaran todos los casos. Exporta primero si necesitas conservarlos.';
   document.getElementById('modalConfirmBtn').onclick=()=>{
-    localStorage.removeItem('consultaViajero_db');closeModal();loadDB();updateHeaderCount();showToast('Base de datos borrada');
+    saveDB([]);closeModal();loadDB();updateHeaderCount();showToast('Base de datos borrada');
   };
   document.getElementById('modalOverlay').classList.remove('hidden');
 }
@@ -1698,6 +1938,8 @@ function clearForm(){
   document.getElementById('diasAlertBox').innerHTML='';
   const edadBox=document.getElementById('edadVacunaWarnBox');
   if(edadBox) edadBox.style.display='none';
+  const mH=document.getElementById('edadMesesHint');if(mH)mH.textContent='';
+  renderStickyPatient();
   document.getElementById('quimioToleranciaBox').classList.add('hidden');
   document.getElementById('otroViajeNotasBox').classList.add('hidden');
   document.getElementById('promptSection').classList.add('hidden');
@@ -1728,7 +1970,7 @@ function showToast(msg){
 // ══════════════════════════════════════════
 // UTILIDADES
 // ══════════════════════════════════════════
-const FORM_SECTIONS=['paciente','antecedentes','viaje','vacunas','resumen'];
+const FORM_SECTIONS=['paciente','antecedentes','viaje','vacunas','plan','resumen'];
 function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function normTxt(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
 function newUid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -1801,10 +2043,11 @@ function applyFormState(d){
   toggleEmbarazo();
   const emb=d.embarazo&&d.embarazo!=='No aplica'?d.embarazo:'';
   if(emb)setRadio('embarazo','embarazoGroup',emb);
-  if(d.iniciales||d.fechaNac||d.sexo)updateID();
+  if(d.iniciales||d.fechaNac||d.sexo)updateID();else renderStickyPatient();
   // Antecedentes
   setVal('alergiasFarmacos',d.alergiasFarmacos);setChecks('alergExcipientesGroup',d.alergExcipientes);
   setVal('otrasAlergias',d.otrasAlergias);setChecks('apGroup',d.ap);setVal('otrosAP',d.otrosAP);
+  setRadio('hepAPasada','hepAPasadaGroup',d.hepAPasada);setRadio('denguePasado','denguePasadoGroup',d.denguePasado);
   setRadio('inmunosupresor','inmunoGroup',d.inmunosupresor);setVal('medicacion',d.medicacion);
   setRadio('calendarioVacunal','calendarioGroup',d.calendarioVacunal==='No especificado'?'':d.calendarioVacunal);
   setVal('calendarioNotas',d.calendarioNotas);
@@ -1830,6 +2073,8 @@ function applyFormState(d){
   setRadio('quimioPrevia','quimioPreviaGroup',d.quimioPrevia);toggleQuimioDetalle();
   setVal('quimioPreviaFarmaco',d.quimioPreviaFarmaco);
   setRadio('quimioTolerancia','quimioToleranciaGroup',d.quimioTolerancia);setVal('quimioEA',d.quimioEA);
+  // Vacunas a administrar
+  setVal('planVac',JSON.stringify(normPlan(d.planVac)));
   // Resumen
   setVal('notasConsulta',d.notasConsulta);
   updateVacunasVivasInForm();
@@ -1916,6 +2161,7 @@ function onSectionShown(name){
   if(!SESSION)return;
   if(name==='viaje')renderViajeBanner();
   if(name==='vacunas')renderMatrix();
+  if(name==='plan')renderPlan();
   if(name==='resumen'){updateSaveButtons();renderHistoria();}
 }
 function updateSaveButtons(){
@@ -2132,9 +2378,10 @@ function tripText(d){
 function travellerText(d,n,withTrip){
   const L=[];
   L.push('--- VIAJERO '+n+': '+d.id+' ---');
-  L.push('Edad: '+(d.edad||'?')+' anios | Sexo: '+(d.sexo||'?')+' | Embarazo/lactancia: '+(d.embarazo||'No aplica'));
+  L.push('Edad: '+edadTexto(d)+' | Sexo: '+(d.sexo||'?')+' | Embarazo/lactancia: '+(d.embarazo||'No aplica'));
+  if(restrEdadTxt(d))L.push('VACUNAS NO ADMINISTRABLES POR EDAD: '+restrEdadTxt(d));
   L.push('Alergias: farmacos '+(d.alergiasFarmacos||'ninguna conocida')+'; excipientes '+(arr(d.alergExcipientes).join(', ')||'ninguno conocido')+(d.otrasAlergias?'; otras '+d.otrasAlergias:''));
-  L.push('Antecedentes: '+(arr(d.ap).join(', ')||'sin patologias relevantes')+(d.otrosAP?'; '+d.otrosAP:''));
+  L.push('Antecedentes: '+(arr(d.ap).join(', ')||'sin patologias relevantes')+(d.otrosAP?'; '+d.otrosAP:'')+(infPreviasTxt(d)?'; '+infPreviasTxt(d):''));
   L.push('Inmunosupresores: '+(d.inmunosupresor||'No')+' | Medicacion: '+(d.medicacion||'ninguna'));
   L.push('Calendario vacunal infantil: '+(d.calendarioVacunal||'No especificado')+(d.calendarioNotas?' ('+d.calendarioNotas+')':''));
   L.push('Consulta previa del viajero: '+(d.consultaPrevia||'No')+(d.notasConsultaPrevia?' ('+d.notasConsultaPrevia+')':''));
@@ -2165,7 +2412,11 @@ function generateGroupPrompt(){
 // ── Persistencia de la consulta en curso y cambios sin guardar ──
 function persistSession(){
   if(!SESSION)return;
-  try{snapshotActive();localStorage.setItem('consultaViajero_session',JSON.stringify(SESSION));}catch(e){}
+  try{
+    snapshotActive();
+    if(STORE.mode==='file'){SESSMEM=JSON.parse(JSON.stringify(SESSION));scheduleFileWrite();}
+    else if(STORE.mode==='ls')localStorage.setItem(LS_SESSION,JSON.stringify(SESSION));
+  }catch(e){}
 }
 let _dirtyT=null;
 function markDirty(e){
@@ -2234,13 +2485,31 @@ function alertasVivas(d){
   if(edad>=65)a.push('edad ≥65 años (FA: riesgo de enfermedad viscerotrópica)');
   return a;
 }
+const COLETILLA_HISTORIA='Explico MAM y precauciones agua/alimentos. Entrego guía de consejos y recomendaciones sanitarias y modelo de botiquín del viajero. Consentimiento informado verbal.';
+const SINO_TXT={'Si':'sí','No':'no','No sabe':'no sabe'};
+function infPreviasTxt(d){
+  const p=[];
+  if(d.hepAPasada)p.push('Hepatitis A pasada: '+(SINO_TXT[d.hepAPasada]||d.hepAPasada));
+  if(d.denguePasado)p.push('Dengue pasado: '+(SINO_TXT[d.denguePasado]||d.denguePasado));
+  return p.join('. ');
+}
+function embarazoTexto(d){
+  const e=d.embarazo||'';
+  if(e==='No / no aplica')return 'Posibilidad de embarazo: no';
+  if(e==='Posible')return 'Posibilidad de embarazo: sí (no descartada)';
+  if(e==='Embarazada confirmada')return 'Embarazo confirmado';
+  if(e==='Lactancia')return 'Lactancia materna';
+  const edad=parseInt(d.edad);
+  if(d.sexo==='M'&&edad>=12&&edad<=55)return 'Posibilidad de embarazo: no consta';
+  return '';
+}
 function buildHistoriaText(d,companeros){
   const L=[];
   const fc=d.fechaConsultaISO?isoToES(d.fechaConsultaISO):(d.fechaConsulta||'');
   L.push('CONSULTA DEL VIAJERO'+(fc?' - '+fc:''));
-  let pac=(d.edad?d.edad+' años':'Edad no consta')+(d.sexo?', '+(SEXO_TXT[d.sexo]||d.sexo):'');
-  if(d.embarazo&&!['No aplica','No / no aplica'].includes(d.embarazo))pac+='. '+d.embarazo;
+  let pac=edadTexto(d)+(d.sexo?', '+(SEXO_TXT[d.sexo]||d.sexo):'');
   L.push(pac+'.');
+  const emb=embarazoTexto(d);if(emb)L.push(emb+'.');
   if(companeros&&companeros.length)L.push('Viaja en grupo con: '+companeros.join(', ')+'.');
   L.push('');
   // Viaje
@@ -2267,10 +2536,11 @@ function buildHistoriaText(d,companeros){
   L.push('Alergias: '+(alg.length?alg.join('; '):'no conocidas')+'.');
   const ap=arr(d.ap).concat(d.otrosAP?[d.otrosAP]:[]);
   L.push('Patología de base: '+(ap.length?ap.join(', '):'sin interés')+'.');
+  const inf=infPreviasTxt(d);if(inf)L.push(inf+'.');
   const tto=[];
   if(d.inmunosupresor&&d.inmunosupresor!=='No')tto.push('inmunosupresores ('+lc(d.inmunosupresor)+')');
   if(d.medicacion)tto.push(d.medicacion);
-  L.push('Tratamiento habitual: '+(tto.length?tto.join('; '):'no relevante')+'.');
+  L.push('Tratamiento habitual: '+(tto.length?tto.join('; '):'no')+'.');
   if(d.calendarioVacunal&&d.calendarioVacunal!=='No especificado')L.push('Calendario vacunal: '+lc(d.calendarioVacunal)+(d.calendarioNotas?' ('+d.calendarioNotas+')':'')+'.');
   L.push('');
   // Vacunas previas
@@ -2287,8 +2557,13 @@ function buildHistoriaText(d,companeros){
   if(mal.length){L.push('');L.push('MALARIA (SEMTSI 2025)');mal.forEach(x=>L.push(x));}
   const al=alertasVivas(d);
   if(al.length){L.push('');L.push('PRECAUCIÓN VACUNAS ATENUADAS (FA, tifoidea oral): '+al.join('; ')+'.');}
+  const re=restriccionesEdad(d.fechaNac,d.fechaConsultaISO);
+  if(re.length){L.push('');L.push('VACUNAS NO ADMINISTRABLES POR EDAD ('+edadTexto(d)+'): '+re.map(x=>lc(x.v)+' ('+x.lim+')').join(', ')+'.');}
   // Recomendaciones
-  if(d.notasConsulta&&d.notasConsulta.trim()){L.push('');L.push('VALORACIÓN Y RECOMENDACIONES');L.push(d.notasConsulta.trim());}
+  L.push('');L.push('VALORACIÓN Y RECOMENDACIONES');
+  planHistoriaLineas(d).forEach(x=>L.push(x));
+  if(d.notasConsulta&&d.notasConsulta.trim())L.push(d.notasConsulta.trim());
+  L.push(COLETILLA_HISTORIA);
   return L.join('\n').replace(/\.\.(\s|$)/g,'.$1');
 }
 function companerosDe(i){
@@ -2329,7 +2604,7 @@ function migrateDB(){
 }
 function initSession(){
   let s=null;
-  try{s=JSON.parse(localStorage.getItem('consultaViajero_session')||'null');}catch(e){}
+  try{s=STORE.mode==='file'?SESSMEM:JSON.parse(localStorage.getItem(LS_SESSION)||'null');}catch(e){}
   if(s&&Array.isArray(s.members)&&s.members.length&&s.members.some(m=>m.dirty)){
     SESSION=s;if(!(SESSION.active>=0&&SESSION.active<s.members.length))SESSION.active=0;
     applyFormState(activeMember().data);
@@ -2348,16 +2623,270 @@ function installListeners(){
     if(e.type==='click'&&!e.target.closest('.check-chip,.radio-chip'))return;
     if(SESSION.members.length>1)setTimeout(renderMatrix,30);
   }));
-  window.addEventListener('beforeunload',persistSession);
+  window.addEventListener('beforeunload',e=>{
+    if(STORE.mode==='file'){if(_wPending){e.preventDefault();e.returnValue='';}}
+    else persistSession();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&STORE.mode==='file'&&_wPending)flushFile();});
 }
+
+// ══════════════════════════════════════════
+// VACUNAS A ADMINISTRAR (hojas del CVI de Gijón)
+// ══════════════════════════════════════════
+// Grupos: cvi = se pauta en el CVI · cs = centro de salud · farm = venta en farmacia
+//         qp = quimioprofilaxis de malaria · res = tratamiento de reserva de malaria
+const PLAN_SHEETS={
+  adulto:{
+    titulo:'Hoja de adultos (16 años o más)',
+    grupos:[
+      {tipo:'cvi',titulo:'Vacunas — Centro de Vacunación Internacional',items:[
+        {id:'a_fa',fa:true,restr:['Fiebre amarilla'],short:'fiebre amarilla (Stamaril®)',txt:'Fiebre amarilla (Stamaril®): dosis única. No se requieren dosis adicionales. Requiere pago de tasa.'},
+        {id:'a_tbe',short:'encefalitis centroeuropea (FSME-IMMUNE®)',txt:'Encefalitis Centro-Europea (FSME-IMMUNE®; > 16 años): tres dosis. 0 días 1-3 meses 5-12 meses después de la segunda. Si viaja o persiste en área de riesgo recuerdo a los 3 años de la última dosis; las siguientes dosis de refuerzo se aplican cada 5 años. Pauta rápida 0 días 14 días 5-12 meses. Requiere pago de tasa.'},
+        {id:'a_polio',short:'polio',txt:'Polio: tres dosis 0 días 1-2 meses 6-12 meses. Recuerdo: una sola dosis. Requiere pago de tasa.'},
+        {id:'a_rabia',short:'rabia',txt:'Rabia: 0 días 7 días 21-28 días. Requiere pago de tasa.'},
+        {id:'a_men',short:'meningitis tetravalente',txt:'Meningitis tetravalente: 0 días.'},
+        {id:'a_dengue',viva:true,restr:['Dengue'],short:'dengue (Qdenga®)',txt:'Qdenga®: dos dosis 0 días 3 meses.'},
+        {id:'a_tv_cvi',viva:true,short:'triple vírica',txt:'Sarampión-rubéola-parotiditis (vacuna triple vírica): 0 días 1 mes.'},
+        {id:'a_tifi',restr:['Fiebre tifoidea (inyectable y oral)'],short:'fiebre tifoidea inyectable',txt:'Fiebre tifoidea inyectable: una dosis. Duración de la inmunidad: 2-3 años.'},
+        {id:'a_hepa',restr:['Hepatitis A'],short:'hepatitis A',txt:'Hepatitis A: dos dosis 0 días 6-18 meses.'}
+      ]},
+      {tipo:'cs',titulo:'Vacunas — Centro de Salud',items:[
+        {id:'a_td',short:'tétanos-difteria',txt:'Tétanos-difteria: 5 dosis. 0 días 1 mes 6-12 meses a los 10 años a los 10 años. Completadas las cinco dosis, no se recomiendan dosis de recuerdo (valorar dosis adicionales en caso de herida). Vacunados correctamente: se recomienda la administración de una única dosis de recuerdo en torno a los 65 años.'},
+        {id:'a_hepb',short:'hepatitis B',txt:'Hepatitis B: tres dosis 0 días 1 mes 6 meses. Pauta rápida (Engerix B®) cuatro dosis: 0 días 7 días 21-28 días 1 año.'},
+        {id:'a_tv_cs',viva:true,short:'triple vírica',txt:'Sarampión-rubéola-parotiditis (vacuna triple vírica): 0 días 1 mes.'},
+        {id:'a_gripe',short:'gripe',txt:'Gripe.'},
+        {id:'a_covid',short:'COVID-19',txt:'COVID-19.'}
+      ]},
+      {tipo:'farm',titulo:'Vacunas — Venta en farmacias',items:[
+        {id:'a_chik',short:'chikungunya (Vimkunya®)',txt:'Vimkunya®: una dosis.'},
+        {id:'a_ej',short:'encefalitis japonesa (Ixiaro®)',txt:'Encefalitis japonesa. Ixiaro®: dos dosis 0 días 28 días. Si viaja o persiste en área de riesgo recuerdo entre 12-24 meses. Pauta rápida 0 7 días (entre los 18 años y 65 años de edad).'},
+        {id:'a_colera',short:'cólera oral (Vaxchora®)',txt:'Cólera; vía oral; Vaxchora® una dosis.'},
+        {id:'a_tifo',restr:['Fiebre tifoidea (inyectable y oral)','Fiebre tifoidea oral (Ty21a)'],short:'fiebre tifoidea oral (Vivotif®)',txt:'Fiebre tifoidea; vía oral; Vivotif®: tres dosis a días alternos (ejemplo: lunes, miércoles y viernes). Duración de la inmunidad: 3-4 años.'}
+      ]},
+      {tipo:'qp',titulo:'Quimioprofilaxis de malaria',nota:'Ninguna medicación asegura la protección; la primera defensa es evitar la picadura de mosquitos. Si presenta efectos secundarios, interrumpir y consultar a un médico.',subs:[
+        {titulo:'Centro de Salud — Servicio de Farmacia',nota:'La mefloquina no se vende en farmacias; se solicita receta blanca al médico del Centro de Salud y se gestiona por el Servicio de Farmacia de referencia del Área de Salud.',items:[
+          {id:'a_mef',env:true,short:'mefloquina (Lariam®)',txt:'Mefloquina. Lariam®: un comprimido una vez a la semana. Comenzar una semana antes de llegar a la zona de riesgo, mantener durante el tiempo de estancia y continuar hasta cuatro semanas después de abandonar dicha zona de riesgo.'}
+        ]},
+        {titulo:'Venta en farmacias — Financiadas',items:[
+          {id:'a_doxi',env:true,short:'doxiciclina 100 mg',txt:'Doxiciclina 100 mg: un comprimido al día. Comenzar un día antes de llegar a la zona de riesgo, mientras se permanezca allí y continuar hasta 28 días después de abandonar dicha zona.'},
+          {id:'a_ap',env:true,short:'atovacuona-proguanil 250/100 mg',txt:'Atovacuona – Proguanil 250/100 mg (12/24 comp): un comprimido al día. Comenzar un día antes de llegar a la zona de riesgo, mientras se permanezca allí y continuar hasta una semana después de abandonar dicha zona.'}
+        ]}
+      ]},
+      {tipo:'res',titulo:'Tratamiento de reserva de malaria',items:[
+        {id:'a_eur',env:true,short:'piperaquina-artenimol 320/40 mg (Eurartesim®)',txt:'Piperaquina-Artenimol 320 mg/40 mg. Eurartesim® (12 comp.): 3 días consecutivos; se tomará a la misma hora cada día; lista de comprobación; dosis varían según peso; no financiada.'},
+        {id:'a_apres',env:true,short:'atovacuona-proguanil 250/100 mg',txt:'Atovacuona – Proguanil 250/100 mg (12 comp.): en >40 kg se toman 4 comprimidos en una sola toma durante tres días consecutivos.'}
+      ]}
+    ]
+  },
+  pediatrico:{
+    titulo:'Hoja pediátrica (menor de 16 años)',
+    grupos:[
+      {tipo:'cvi',titulo:'Vacunas — Centro de Vacunación Internacional',items:[
+        {id:'p_fa',fa:true,restr:['Fiebre amarilla'],short:'fiebre amarilla',txt:'Fiebre amarilla: una dosis. No se requieren dosis adicionales. Requiere pago de tasa.'},
+        {id:'p_men',short:'meningitis tetravalente',txt:'Meningitis tetravalente: una dosis.'},
+        {id:'p_rabia',short:'rabia',txt:'Rabia: 0 días 7 días 21-28 días.'},
+        {id:'p_tbe',short:'encefalitis centroeuropea (FSME-IMMUNE® Junior)',txt:'Encefalitis Centro-Europea (FSME-IMMUNE® Junior; de 1 a 15 años): tres dosis 0 días 1-3 meses 5-12 meses después de la segunda. Si viaja o persiste en área de riesgo recuerdo a los 3 años de la última dosis; las siguientes dosis de refuerzo se aplican cada 5 años. Requiere pago de tasa.'},
+        {id:'p_polio',short:'polio (dosis de recuerdo)',txt:'Polio: dosis de recuerdo. Se deben haber administrado cuatro dosis hasta los 7 años de edad o tres dosis a partir de los 7 años de edad.'},
+        {id:'p_dengue',viva:true,restr:['Dengue'],short:'dengue (Qdenga®)',txt:'Qdenga®: dos dosis 0 días 3 meses. A partir de los 4 años de edad.'},
+        {id:'p_colera',short:'cólera oral (Vaxchora®)',txt:'Vaxchora® vía oral; 0 días. En niños de 2 a < 6 años la preparación varía.'},
+        {id:'p_tifi',restr:['Fiebre tifoidea (inyectable y oral)'],short:'fiebre tifoidea inyectable',txt:'Fiebre tifoidea inyectable: una dosis. Duración de la inmunidad: 2-3 años.'},
+        {id:'p_hepa',restr:['Hepatitis A'],short:'hepatitis A infantil',txt:'Hepatitis A infantil: dos dosis 0 días 6-12 meses.'}
+      ]},
+      {tipo:'cs',titulo:'Vacunas — Centro de Salud. Área de Salud',items:[
+        {id:'p_tdpa',short:'tétanos-difteria-tosferina',txt:'Tétanos-difteria-tosferina.'},
+        {id:'p_hepb',short:'hepatitis B',txt:'Hepatitis B.'},
+        {id:'p_tv',viva:true,short:'triple vírica',txt:'Sarampión-rubéola-parotiditis (vacuna triple vírica).'}
+      ]},
+      {tipo:'farm',titulo:'Vacunas — Venta en farmacias',items:[
+        {id:'p_ej',short:'encefalitis japonesa (Ixiaro®)',txt:'Encefalitis Japonesa. Ixiaro®: dos dosis 0 días 28 días (entre 2 meses y 3 años, cada dosis es de 0,25 ml).'},
+        {id:'p_tifo',restr:['Fiebre tifoidea (inyectable y oral)','Fiebre tifoidea oral (Ty21a)'],short:'fiebre tifoidea oral (Vivotif®)',txt:'Fiebre tifoidea; vía oral; Vivotif®: tres dosis a días alternos (ejemplo: lunes, miércoles y viernes). La inmunidad dura 3-4 años.'}
+      ]},
+      {tipo:'qp',titulo:'Quimioprofilaxis del paludismo',nota:'Ninguna medicación asegura la protección; la primera defensa es evitar la picadura de mosquitos. Si presenta efectos secundarios, interrumpir y consultar a un médico.',subs:[
+        {titulo:'Servicio de Farmacia. Área de Salud',nota:'La mefloquina es un medicamento extranjero. Se obtiene en el Servicio de Farmacia del Área Sanitaria correspondiente. No se vende en farmacias.',items:[
+          {id:'p_mef',env:true,short:'mefloquina (Lariam®)',txt:'Mefloquina (Lariam®): un comprimido una vez a la semana. Comenzar una semana antes de llegar a la zona de riesgo, mantener durante el tiempo de estancia y continuar hasta cuatro semanas después de abandonar dicha zona de riesgo.'}
+        ]},
+        {titulo:'Centro de Salud. Financiadas',items:[
+          {id:'p_apped',env:true,short:'atovacuona-proguanil pediátrico (62,5/25 mg)',txt:'Atovacuona – proguanil (comp. pediátrico 62,5 mg atovacuona y 25 mg de proguanil): un comprimido al día. Comenzar un día antes de llegar a la zona de riesgo, mientras se permanezca allí y continuar hasta una semana después de abandonar dicha zona.'},
+          {id:'p_apad',env:true,short:'atovacuona-proguanil adulto (250/100 mg)',txt:'Atovacuona – proguanil (12 ó 24 comp. adulto): igual pauta que Malarone pediátrico.'}
+        ]}
+      ]}
+    ]
+  }
+};
+
+function esPediatrico(d){const e=parseInt(d&&d.edad);return !isNaN(e)&&e<16;}
+function planSheet(d){return esPediatrico(d)?PLAN_SHEETS.pediatrico:PLAN_SHEETS.adulto;}
+function grupoItems(g){return g.items||[].concat(...(g.subs||[]).map(s=>s.items));}
+function normPlan(p){p=(p&&typeof p==='object')?p:{};return {sel:p.sel||{},env:p.env||{},fa:p.fa||{}};}
+function getPlan(){const e=document.getElementById('planVac');try{return normPlan(JSON.parse(e&&e.value||'{}'));}catch(x){return normPlan({});}}
+function setPlan(p){document.getElementById('planVac').value=JSON.stringify(p);}
+
+// ── Checklist de fiebre amarilla ──
+const LIVE_PREVIAS=['Fiebre amarilla','Dengue','Chikungunya'];
+function faItems(d){
+  const ped=esPediatrico(d);
+  const edad=parseInt(d.edad);
+  const sexo=d.sexo||'',emb=d.embarazo||'';
+  const fertil=sexo==='M'&&edad>=12&&edad<=55;
+  const txtAl=normTxt([d.alergiasFarmacos,d.otrasAlergias].join(' '));
+  const txtAP=normTxt([d.otrosAP,d.medicacion].join(' '));
+  const apI=arr(d.ap).filter(x=>['Inmunodeficiencia primaria','VIH','Neoplasia activa','Trasplante'].includes(x));
+  const anyoAct=String(new Date().getFullYear());
+  const it=[];
+  // Huevo
+  const huevo=arr(d.alergExcipientes).includes('Huevo/ovoalbumina')||/huevo|ovoalb|pollo/.test(txtAl);
+  it.push({k:'huevo',corto:'alergia al huevo',txt:'No alergia al huevo ni a proteínas de pollo',
+    auto:huevo?{s:'risk',why:'Consta alergia al huevo en Antecedentes'}:{s:'ok',why:'No consta alergia al huevo en Antecedentes'}});
+  // Vacunas vivas
+  const vivPrev=getDetalle(d).filter(x=>LIVE_PREVIAS.includes(x.v)&&String(x.anyo)===anyoAct);
+  const st=normPlan(d.planVac);
+  const vivHoy=[].concat(...planSheet(d).grupos.map(grupoItems)).filter(i=>i.viva&&st.sel[i.id]).map(i=>i.short);
+  const notas=[];
+  if(vivPrev.length)notas.push('Consta '+vivPrev.map(x=>x.v.toLowerCase()).join(', ')+' en '+anyoAct+': comprobar la fecha exacta');
+  if(vivHoy.length)notas.push('Pautas también '+joinY(vivHoy)+': administrar el mismo día o separar 4 semanas');
+  it.push({k:'vivas',corto:'vacunas de virus vivos en las 4 semanas previas',txt:'No vacunas de virus vivos en las últimas 4 semanas (salvo que se administren el mismo día)',
+    auto:{s:vivPrev.length?'risk':null,why:notas.join('. ')}});
+  // Timo
+  const timo=/timo|timect|miasten/.test(txtAP);
+  it.push({k:'timo',corto:'patología tímica',txt:'Sin alteraciones del timo (timoma, miastenia gravis, timectomía)',
+    auto:timo?{s:'risk',why:'Antecedentes mencionan timo / miastenia'}:{s:null,why:''}});
+  // Inmunodepresión
+  const inm=d.inmunosupresor||'';
+  let ai;
+  if(inm&&inm!=='No')ai={s:'risk',why:'Tratamiento inmunosupresor: '+lc(inm)};
+  else if(apI.filter(x=>x!=='VIH').length)ai={s:'risk',why:'Antecedente: '+apI.join(', ')};
+  else if(apI.includes('VIH'))ai={s:'risk',why:'VIH: comprobar CD4 (contraindicada si <200/mm³)'};
+  else ai={s:'ok',why:'Sin inmunosupresores ni antecedentes de inmunodepresión en Antecedentes'};
+  it.push({k:'inmuno',corto:'inmunodepresión',txt:'Sin inmunodepresión (VIH con CD4 <200, tratamiento inmunosupresor, neoplasia activa, trasplante, inmunodeficiencia primaria)',auto:ai});
+  // Embarazo
+  let ae;
+  if(emb==='Embarazada confirmada')ae={s:'risk',why:'Embarazo confirmado'};
+  else if(emb==='Posible')ae={s:'risk',why:'Posible embarazo no descartado'};
+  else if(emb==='No / no aplica'||emb==='Lactancia')ae={s:'ok',why:'Descartado en Paciente'};
+  else if(sexo==='H')ae={s:'ok',why:'Hombre'};
+  else if(sexo==='M'&&!isNaN(edad)&&!fertil)ae={s:'ok',why:'No aplica por edad'};
+  else ae={s:null,why:fertil?'Posibilidad de embarazo sin contestar en Paciente':''};
+  it.push({k:'emb',corto:'embarazo',txt:'No embarazo',auto:ae});
+  // Lactancia
+  let al;
+  if(emb==='Lactancia')al={s:'risk',why:'Lactancia: comprobar edad del lactante (contraindicada si <6 meses)'};
+  else if(emb==='No / no aplica')al={s:'ok',why:'Descartada en Paciente'};
+  else if(sexo==='H')al={s:'ok',why:'Hombre'};
+  else if(sexo==='M'&&!isNaN(edad)&&!fertil)al={s:'ok',why:'No aplica por edad'};
+  else al={s:null,why:''};
+  it.push({k:'lact',corto:'lactancia de un bebé <6 meses',txt:'No lactancia de un bebé menor de 6 meses',auto:al});
+  // Edad
+  if(ped){
+    const m=edadMeses(d.fechaNac,d.fechaConsultaISO||todayISO());
+    let a;
+    if(m==null||m<0)a={s:null,why:'Sin fecha de nacimiento'};
+    else if(m<6)a={s:'risk',why:m+' meses: contraindicada'};
+    else if(m<9)a={s:'risk',why:m+' meses: solo si el riesgo es inevitable'};
+    else a={s:'ok',why:edadTexto(d)};
+    it.push({k:'edad',corto:'edad <9 meses',txt:'Edad de 9 meses o más (contraindicada <6 meses; 6-8 meses solo si el riesgo es inevitable)',auto:a});
+  } else {
+    let a;
+    if(isNaN(edad))a={s:null,why:'Sin fecha de nacimiento'};
+    else if(edad>=60)a={s:'risk',why:edad+' años: mayor riesgo de enfermedad viscerotrópica, valorar riesgo-beneficio'};
+    else a={s:'ok',why:edad+' años'};
+    it.push({k:'edad',corto:'edad ≥60 años',txt:'Edad menor de 60 años (60 o más: mayor riesgo de enfermedad viscerotrópica; valorar riesgo-beneficio)',auto:a});
+  }
+  it.forEach(x=>{
+    const man=st.fa[x.k];
+    x.manual=man!==undefined;
+    x.checked=x.manual?!!man:x.auto.s==='ok';
+  });
+  return it;
+}
+function faPendientes(d){return faItems(d).filter(x=>!x.checked);}
+function faSeleccionada(d){const st=normPlan(d.planVac);return planSheet(d).grupos.some(g=>grupoItems(g).some(i=>i.fa&&st.sel[i.id]));}
+
+// ── Render de la pestaña ──
+function renderPlan(){
+  const el=document.getElementById('planContent');if(!el)return;
+  const d=collectData();const st=d.planVac;
+  const sh=planSheet(d);
+  const restr=restriccionesEdad(d.fechaNac,d.fechaConsultaISO).map(x=>x.v);
+  const restrLim={};restriccionesEdad(d.fechaNac,d.fechaConsultaISO).forEach(x=>restrLim[x.v]=x.lim);
+  const sinEdad=d.edad===''||d.edad==null;
+  document.getElementById('planSubtitle').innerHTML=escH(sh.titulo)+(sinEdad?' — <span style="color:#b26a00">falta la fecha de nacimiento; se muestra la hoja de adultos</span>':'')+' · Marca lo que pautas o recomiendas en esta consulta';
+  const row=i=>{
+    const on=!!st.sel[i.id];
+    const rs=arr(i.restr).filter(r=>restr.includes(r));
+    let h=`<div class="plan-row${on?' on':''}"><label class="plan-lab"><input type="checkbox" ${on?'checked':''} onchange="planToggle('${i.id}',this.checked)"><span class="plan-txt">${escH(i.txt)}${rs.length?`<span class="plan-restr">No administrar por edad (${escH(restrLim[rs[0]])})</span>`:''}</span></label>`;
+    if(i.env)h+=`<span class="plan-env">Nº envases <input type="number" min="0" value="${escH(st.env[i.id]||'')}" oninput="planEnv('${i.id}',this.value)"></span>`;
+    h+='</div>';
+    if(i.fa&&on)h+=faBoxHtml(d);
+    return h;
+  };
+  el.innerHTML=sh.grupos.map(g=>`<div class="card"><div class="card-title">${escH(g.titulo)}</div>
+    ${g.nota?`<p class="plan-note">${escH(g.nota)}</p>`:''}
+    ${g.items?g.items.map(row).join(''):g.subs.map(s=>`<div class="plan-sub">${escH(s.titulo)}</div>${s.nota?`<p class="plan-note">${escH(s.nota)}</p>`:''}${s.items.map(row).join('')}`).join('')}
+  </div>`).join('');
+}
+function faBoxHtml(d){
+  const it=faItems(d);
+  const pend=it.filter(x=>!x.checked);
+  return `<div class="fa-box"><h4>Fiebre amarilla — comprobación de contraindicaciones</h4>
+    ${it.map(x=>`<label class="fa-item"><input type="checkbox" ${x.checked?'checked':''} onchange="faToggle('${x.k}',this.checked)"><span>${escH(x.txt)}${!x.manual&&x.auto.s==='ok'?'<span class="fa-tag">✓ del cuestionario</span>':''}${x.auto.why&&(x.auto.s==='risk'||!x.checked||x.k==='vivas')?`<span class="fa-why${x.auto.s==='risk'?' risk':''}">${x.auto.s==='risk'?'⚠ ':''}${escH(x.auto.why)}</span>`:''}</span></label>`).join('')}
+    ${pend.length?`<div class="fa-pend">⚠ Pendiente de descartar: ${escH(pend.map(x=>x.corto).join(', '))}</div>`:'<div class="fa-ok">✓ Contraindicaciones descartadas</div>'}
+  </div>`;
+}
+function planToggle(id,on){const p=getPlan();if(on)p.sel[id]=true;else delete p.sel[id];setPlan(p);setTimeout(renderPlan,0);}
+function planEnv(id,v){const p=getPlan();if(v)p.env[id]=v;else delete p.env[id];setPlan(p);}
+function faToggle(k,on){const p=getPlan();p.fa[k]=on;setPlan(p);setTimeout(renderPlan,0);}
+
+// ── Selección agrupada (para resumen e historia) ──
+function joinY(a){a=a.filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];}
+function planSeleccion(d){
+  const st=normPlan(d.planVac);
+  const out={cvi:[],cs:[],farm:[],qp:[],res:[]};
+  planSheet(d).grupos.forEach(g=>grupoItems(g).forEach(i=>{
+    if(!st.sel[i.id])return;
+    const n=st.env[i.id];
+    out[g.tipo].push(i.short+(i.env&&n?' ('+n+(String(n)==='1'?' envase':' envases')+')':''));
+  }));
+  return out;
+}
+function planHistoriaLineas(d){
+  const s=planSeleccion(d);const L=[];
+  if(s.cvi.length)L.push('Pauto '+joinY(s.cvi)+'.');
+  if(faSeleccionada(d)){
+    const it=faItems(d);const pend=it.filter(x=>!x.checked);
+    L.push(pend.length?'Fiebre amarilla: pendiente de descartar '+joinY(pend.map(x=>x.corto))+'.'
+      :'Fiebre amarilla: descartadas contraindicaciones ('+it.map(x=>x.corto).join(', ')+').');
+  }
+  if(s.farm.length)L.push('Recomiendo (venta en farmacia): '+joinY(s.farm)+'.');
+  if(s.cs.length)L.push('Recomiendo vacunación en su CS de '+joinY(s.cs)+'.');
+  if(s.qp.length)L.push('Recomiendo profilaxis antimalárica con '+joinY(s.qp)+'.');
+  if(s.res.length)L.push('Recomiendo tratamiento de reserva de malaria con '+joinY(s.res)+'.');
+  return L;
+}
+function buildPlanSummary(d){
+  const s=planSeleccion(d);
+  const rows=[['Pauto (CVI)',s.cvi],['Venta en farmacia',s.farm],['En su centro de salud',s.cs],['Profilaxis antimalárica',s.qp],['Tratamiento de reserva',s.res]].filter(r=>r[1].length);
+  let fa='';
+  if(faSeleccionada(d)){
+    const pend=faPendientes(d);
+    fa=pend.length?`<div style="margin-top:8px;border:1px solid #f0c0bb;background:#fdecea;border-radius:6px;padding:8px 12px;font-size:12px;color:#922b21;font-weight:600">⚠ Fiebre amarilla: pendiente de descartar ${escH(pend.map(x=>x.corto).join(', '))}</div>`
+      :`<div style="margin-top:8px;font-size:12px;color:var(--accent);font-weight:600">✓ Fiebre amarilla: contraindicaciones descartadas</div>`;
+  }
+  return `<div class="summary-block"><h3>Vacunas a administrar · ${escH(planSheet(d).titulo.toLowerCase())}</h3>
+    ${rows.length?rows.map(r=>`<div class="summary-row"><span class="summary-key">${r[0]}</span><span>${escH(r[1].join('; '))}</span></div>`).join(''):'<div class="summary-row"><span class="summary-key">Nada marcado</span><span>—</span></div>'}
+    ${fa}
+  </div>`;
+}
+
 
 // INIT
 poblarPaises();
-migrateDB();
-updateHeaderCount();
 document.getElementById('fechaConsultaInput').value=todayISO();
-initSession();
-installListeners();
+startStorage(()=>{
+  migrateDB();
+  updateHeaderCount();
+  initSession();
+  installListeners();
+});
 </script>
 </body>
 </html>

@@ -14,11 +14,12 @@ Permite registrar de forma estructurada los datos de cada paciente que acude a c
 - **Guía de malaria SEMTSI 2025** integrada: consulta rápida por país con niveles de riesgo, especies de Plasmodium, temporada de lluvia y recomendaciones de quimioprofilaxis
 - **Alertas automáticas** al introducir destinos: nivel de riesgo de malaria por zonas geográficas
 - **Warnings clínicos** de vacunas vivas atenuadas (fiebre amarilla, tifoidea oral) en situaciones de riesgo: embarazo, posible embarazo, lactancia, inmunosupresión, antecedentes de inmunocompromiso y edad ≥65 años
+- **Vacunas a administrar**: pestaña con las vacunas, quimioprofilaxis y tratamiento de reserva de las hojas del CVI de Gijón (hoja pediátrica si el paciente tiene menos de 16 años), para marcar lo que se pauta o recomienda; checklist de contraindicaciones de **fiebre amarilla** que se rellena sola con lo ya contestado en el cuestionario
 - **Texto para la historia clínica**: al guardar se genera un resumen en texto plano y se copia al portapapeles, listo para pegar en el campo de texto libre
 - **Autoguardado**: una vez guardado un caso, cualquier cambio posterior se guarda solo en la base de datos
 - **Informe Word** descargable con todos los datos de la consulta
 - **Prompt para Claude** generado automáticamente con todos los datos del caso, incluyendo la información de malaria de la guía SEMTSI, listo para obtener recomendaciones de vacunación y quimioprofilaxis
-- **Base de datos local** acumulativa (localStorage): los casos se guardan entre sesiones en el mismo navegador
+- **Base de datos local** acumulativa en un archivo .json del ordenador (Chrome/Edge), no en el almacenamiento del navegador
 - **Exportación CSV** de todos los casos guardados para explotación posterior
 - **Búsqueda y pacientes recientes** en la barra lateral y en la base de datos (por ID, iniciales, fecha de nacimiento, destino o fecha)
 - **Abrir, editar y actualizar** casos guardados, y crear una **nueva visita** a partir de un caso previo
@@ -31,7 +32,7 @@ Accede directamente desde el navegador:
 
 👉 **https://evafbreton.github.io/consulta-viajero/**
 
-No requiere instalación ni registro. Los datos se guardan localmente en el navegador.
+No requiere instalación ni registro. Los datos se guardan en un archivo .json de tu ordenador (en navegadores sin esa opción, en el propio navegador).
 
 ## Fuentes
 
