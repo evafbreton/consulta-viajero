@@ -1881,16 +1881,17 @@ function exportCSV(){
   // Destinos: una pareja de columnas País N / Región N por destino
   const maxD=Math.max(1,...db.map(c=>arr(c.destinos).length));
   const dIdx=cols.indexOf('destinos');
-  const dHead=['N destinos'];for(let k=1;k<=maxD;k++)dHead.push('Pais '+k,'Region '+k);
+  const dHead=['N destinos','Paises (todos)'];for(let k=1;k<=maxD;k++)dHead.push('Pais '+k,'Region '+k);
   header.splice(dIdx,1,...dHead);
   const rows=[header,...db.map(c=>{
-    const cells=cols.map(col=>{const v=c[col];return Array.isArray(v)?v.join('; '):(v==null?'':v);});
+    const cells=cols.map(col=>{const v=c[col];return Array.isArray(v)?v.join(', '):(v==null?'':v);});
     const ds=arr(c.destinos).map(splitDest);
-    const dc=[ds.length];for(let k=0;k<maxD;k++)dc.push(ds[k]?ds[k].pais:'',ds[k]?ds[k].region:'');
+    const dc=[ds.length,ds.map(x=>x.pais).join(', ')];for(let k=0;k<maxD;k++)dc.push(ds[k]?ds[k].pais:'',ds[k]?ds[k].region:'');
     cells.splice(dIdx,1,...dc);
     return cells;
   })];
-  const csv=rows.map(r=>r.map(cell=>'"'+String(cell).replace(/"/g,'""')+'"').join(',')).join('\n');
+  // Separador ';' (Excel en español abre el archivo ya en columnas); listas dentro de cada celda separadas por comas
+  const csv=rows.map(r=>r.map(cell=>'"'+String(cell).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');
   a.href=url;a.download='consulta_viajero_'+new Date().toISOString().split('T')[0]+'.csv';
