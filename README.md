@@ -10,7 +10,7 @@ Permite registrar de forma estructurada los datos de cada paciente que acude a c
 ### Funcionalidades principales
 
 - **Formulario multipaso** con los datos clínicos y del viaje relevantes para la consulta
-- **Identificación anonimizada** del paciente (iniciales + fecha de nacimiento + sexo) para seguimiento de visitas repetidas
+- **Identificación seudonimizada** del paciente (iniciales + fecha de nacimiento + sexo) para seguimiento de visitas repetidas. Es un dato personal: se queda en la base de datos local y **no se incluye en el prompt para Claude**
 - **Guía de malaria SEMTSI 2025** integrada: consulta rápida por país con niveles de riesgo, especies de Plasmodium, temporada de lluvia y recomendaciones de quimioprofilaxis
 - **Alertas automáticas** al introducir destinos: nivel de riesgo de malaria por zonas geográficas
 - **Warnings clínicos** de vacunas vivas atenuadas (fiebre amarilla, tifoidea oral) en situaciones de riesgo: embarazo, posible embarazo, lactancia, inmunosupresión, antecedentes de inmunocompromiso y edad ≥65 años
@@ -18,7 +18,7 @@ Permite registrar de forma estructurada los datos de cada paciente que acude a c
 - **Texto para la historia clínica**: al guardar se genera un resumen en texto plano y se copia al portapapeles, listo para pegar en el campo de texto libre
 - **Autoguardado**: una vez guardado un caso, cualquier cambio posterior se guarda solo en la base de datos
 - **Informe Word** descargable con todos los datos de la consulta
-- **Prompt para Claude** generado automáticamente con todos los datos del caso, incluyendo la información de malaria de la guía SEMTSI, listo para obtener recomendaciones de vacunación y quimioprofilaxis
+- **Prompt para Claude** generado automáticamente con los datos clínicos y del viaje (sin identificador del paciente), incluyendo la información de malaria de la guía SEMTSI, listo para obtener recomendaciones de vacunación y quimioprofilaxis
 - **Base de datos local** acumulativa en un archivo .json del ordenador (Chrome/Edge), no en el almacenamiento del navegador
 - **Exportación CSV** de todos los casos guardados para explotación posterior
 - **Búsqueda y pacientes recientes** en la barra lateral y en la base de datos (por ID, iniciales, fecha de nacimiento, destino o fecha)
