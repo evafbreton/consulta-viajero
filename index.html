@@ -2818,13 +2818,13 @@ function faItems(d){
     else if(m<6)a={s:'risk',why:m+' meses: contraindicada'};
     else if(m<9)a={s:'risk',why:m+' meses: solo si el riesgo es inevitable'};
     else a={s:'ok',why:edadTexto(d)};
-    it.push({k:'edad',corto:'edad <9 meses',txt:'Edad de 9 meses o más (contraindicada <6 meses; 6-8 meses solo si el riesgo es inevitable)',auto:a});
+    it.push({k:'edad',corto:'edad <9 meses',txt:'Edad de 9 meses o más (contraindicada <6 meses; 6-8 meses solo si el riesgo es inevitable)',auto:a,valorado:a.s==='risk'?'edad <9 meses':''});
   } else {
     let a;
     if(isNaN(edad))a={s:null,why:'Sin fecha de nacimiento'};
     else if(edad>=60)a={s:'risk',why:edad+' años: mayor riesgo de enfermedad viscerotrópica, valorar riesgo-beneficio'};
     else a={s:'ok',why:edad+' años'};
-    it.push({k:'edad',corto:'edad ≥60 años',txt:'Edad menor de 60 años (60 o más: mayor riesgo de enfermedad viscerotrópica; valorar riesgo-beneficio)',auto:a});
+    it.push({k:'edad',corto:'edad ≥60 años',txt:'Edad menor de 60 años (60 o más: mayor riesgo de enfermedad viscerotrópica; valorar riesgo-beneficio)',auto:a,valorado:a.s==='risk'?'edad ≥60 años':''});
   }
   return marcarItems(it,st.fa);
 }
