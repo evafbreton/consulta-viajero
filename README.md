@@ -14,7 +14,7 @@ Permite registrar de forma estructurada los datos de cada paciente que acude a c
 - **Guía de malaria SEMTSI 2025** integrada: consulta rápida por país con niveles de riesgo, especies de Plasmodium, temporada de lluvia y recomendaciones de quimioprofilaxis
 - **Alertas automáticas** al introducir destinos: nivel de riesgo de malaria por zonas geográficas
 - **Warnings clínicos** de vacunas vivas atenuadas (fiebre amarilla, tifoidea oral) en situaciones de riesgo: embarazo, posible embarazo, lactancia, inmunosupresión, antecedentes de inmunocompromiso y edad ≥65 años
-- **Vacunas a administrar**: pestaña con las vacunas, quimioprofilaxis y tratamiento de reserva de las hojas del CVI de Gijón (hoja pediátrica si el paciente tiene menos de 16 años), para marcar lo que se pauta o recomienda; checklist de contraindicaciones de **fiebre amarilla** que se rellena sola con lo ya contestado en el cuestionario
+- **Vacunas a administrar**: pestaña con las vacunas, quimioprofilaxis y tratamiento de reserva de las hojas del CVI de Gijón (hoja pediátrica si el paciente tiene menos de 16 años), para marcar lo que se pauta o recomienda; checklists de contraindicaciones de **fiebre amarilla** y **dengue** que se rellenan solas con lo ya contestado en el cuestionario, y solicitud de **serología** (IgG anti-VHA, anti-HBs, IgG sarampión) al centro de salud
 - **Texto para la historia clínica**: al guardar se genera un resumen en texto plano y se copia al portapapeles, listo para pegar en el campo de texto libre
 - **Autoguardado**: una vez guardado un caso, cualquier cambio posterior se guarda solo en la base de datos
 - **Informe Word** descargable con todos los datos de la consulta

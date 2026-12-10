@@ -399,6 +399,7 @@ label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-tra
       </div>
     </div>
     <div class="form-group hidden" id="otroViajeNotasBox" style="margin-top:10px"><label>Especificar tipo de viaje</label><input type="text" id="otroViajeNotas" placeholder="Descripcion del tipo de viaje..."></div>
+    <div class="form-group" style="margin-top:12px"><label>Más detalles del viaje (texto libre)</label><textarea id="viajeNotas" placeholder="Ej: luna de miel, itinerario, con quién viaja, escalas..."></textarea></div>
   </div>
   <div class="card">
     <div class="card-title">Alojamiento y alimentacion</div>
@@ -1229,6 +1230,7 @@ function collectData(){
     fechaConsultaISO:fcISO,
     tipoViajeRaw:getChecked('tipoViajeGroup'),
     otroViajeNotas:otroNotas,
+    viajeNotas:document.getElementById('viajeNotas').value.trim(),
     vacunasDetalle:getVacunasDetalle(),
     iniciales:document.getElementById('iniciales').value,
     fechaNac:document.getElementById('fechaNac').value,
@@ -1413,6 +1415,7 @@ function buildSummary(){
       <div class="summary-row"><span class="summary-key">Fecha salida</span><span>${d.fechaSalida||'-'}${diasHtml}</span></div>
       <div class="summary-row"><span class="summary-key">Duracion</span><span>${d.duracion?d.duracion+' dias':'-'}</span></div>
       <div class="summary-row"><span class="summary-key">Tipo</span><span>${d.tipoViaje.join(', ')||'-'}</span></div>
+      ${d.viajeNotas?`<div class="summary-row"><span class="summary-key">Detalles</span><span style="white-space:pre-line">${escH(d.viajeNotas)}</span></div>`:''}
       <div class="summary-row"><span class="summary-key">Actividades riesgo</span><span>${d.actividades.join(', ')||'Ninguna'}</span></div>
     </div>
     ${malariaHtml?`<div class="summary-block" style="border-color:#f0d060;background:#fef9ec"><h3 style="color:#7a5c00">🦟 Malaria por destino (SEMTSI 2025)</h3>${malariaHtml}</div>`:''}
@@ -1455,7 +1458,7 @@ function generatePrompt(){
       malariaSection='\n===========================================\nINFO MALARIA POR DESTINO (SEMTSI 2025)\n===========================================\n'+lines.join('\n');
     }
   }
-  const prompt='Eres un experto en medicina del viajero. Analiza los siguientes datos de un paciente y proporciona recomendaciones de vacunacion y quimioprofilaxis antipaludica, basadas en las guias vigentes (MSC/CCAES, CDC Yellow Book, WHO International Travel and Health).\n\n===========================================\nDATOS DEL PACIENTE\n===========================================\nID anonimizado: '+d.id+'\nEdad: '+edadTexto(d)+' | Sexo: '+d.sexo+'\nEmbarazo/lactancia: '+d.embarazo+(restrEdadTxt(d)?'\nVACUNAS NO ADMINISTRABLES POR EDAD: '+restrEdadTxt(d):'')+'\n\nALERGIAS:\n- Farmacos: '+(d.alergiasFarmacos||'Ninguna conocida')+'\n- Excipientes de vacunas: '+(d.alergExcipientes.length?d.alergExcipientes.join(', '):'Ninguno conocido')+'\n- Otras: '+(d.otrasAlergias||'Ninguna')+'\n\nANTECEDENTES:\n'+(d.ap.length?d.ap.map(function(a){return '- '+a;}).join('\n'):'- Sin patologias relevantes')+(d.otrosAP?'\n- '+d.otrosAP:'')+(infPreviasTxt(d)?'\n- '+infPreviasTxt(d):'')+'\n\nTRATAMIENTO:\n- Inmunosupresores: '+d.inmunosupresor+'\n- Medicacion relevante: '+(d.medicacion||'Ninguna')+'\n\nCALENDARIO VACUNAL INFANTIL: '+d.calendarioVacunal+(d.calendarioNotas?'\n  Notas: '+d.calendarioNotas:'')+'\n\n===========================================\nDATOS DEL VIAJE'+diasStr+'\n===========================================\nDestinos: '+(d.destinos.join(' / ')||'No especificado')+'\nFecha salida: '+(d.fechaSalida||'No especificada')+'\nDuracion: '+(d.duracion?d.duracion+' dias':'No especificada')+'\nTipo de viaje: '+(d.tipoViaje.join(', ')||'No especificado')+'\nAlojamiento: '+(d.alojamiento.join(', ')||'No especificado')+'\nAlimentacion: '+(d.alimentacion.join(', ')||'No especificado')+'\nActividades de riesgo:\n'+(d.actividades.length?d.actividades.map(function(a){return '- '+a;}).join('\n'):'- Ninguna especificada')+(d.otrasActividades?'\n- '+d.otrasActividades:'')+'\nConsulta previa del viajero: '+d.consultaPrevia+(d.notasConsultaPrevia?'\n  Notas: '+d.notasConsultaPrevia:'')+malariaSection+'\n\n===========================================\nVACUNACION PREVIA DEL VIAJERO\n===========================================\nVacunas documentadas: '+(d.vacunasViajero.length?d.vacunasViajero.join(', '):'Ninguna')+(d.notasVacunasPrevias?'\nNotas: '+d.notasVacunasPrevias:'')+'\nQuimioprofilaxis paludica previa: '+d.quimioPrevia+(d.quimioPreviaFarmaco?' ('+d.quimioPreviaFarmaco+')':'')+(d.quimioTolerancia?' - Tolerancia: '+d.quimioTolerancia:'')+(d.quimioEA?' - EA: '+d.quimioEA:'')+'\n\n===========================================\nSOLICITUD\n===========================================\nPor favor indica:\n1. VACUNAS RECOMENDADAS:\n   a) Obligatorias (certificado internacional exigible)\n   b) Recomendadas segun destino y perfil\n   c) A considerar segun actividades/riesgo especifico\n   d) Contraindicadas o con precauciones en este paciente\n2. QUIMIOPROFILAXIS ANTIMALARIA (si aplica):\n   - Indicacion segun destino (ver info SEMTSI 2025 incluida arriba)\n   - Farmaco de eleccion y alternativas (considerando tolerancia previa)\n   - Posologia y duracion\n3. CONSIDERACIONES ESPECIALES dado el perfil clinico\n4. Priorizacion teniendo en cuenta los '+(d.diasHastaSalida!==null?d.diasHastaSalida+' dias disponibles':'dias disponibles')+' hasta la salida';
+  const prompt='Eres un experto en medicina del viajero. Analiza los siguientes datos de un paciente y proporciona recomendaciones de vacunacion y quimioprofilaxis antipaludica, basadas en las guias vigentes (MSC/CCAES, CDC Yellow Book, WHO International Travel and Health).\n\n===========================================\nDATOS DEL PACIENTE\n===========================================\nID anonimizado: '+d.id+'\nEdad: '+edadTexto(d)+' | Sexo: '+d.sexo+'\nEmbarazo/lactancia: '+d.embarazo+(restrEdadTxt(d)?'\nVACUNAS NO ADMINISTRABLES POR EDAD: '+restrEdadTxt(d):'')+'\n\nALERGIAS:\n- Farmacos: '+(d.alergiasFarmacos||'Ninguna conocida')+'\n- Excipientes de vacunas: '+(d.alergExcipientes.length?d.alergExcipientes.join(', '):'Ninguno conocido')+'\n- Otras: '+(d.otrasAlergias||'Ninguna')+'\n\nANTECEDENTES:\n'+(d.ap.length?d.ap.map(function(a){return '- '+a;}).join('\n'):'- Sin patologias relevantes')+(d.otrosAP?'\n- '+d.otrosAP:'')+(infPreviasTxt(d)?'\n- '+infPreviasTxt(d):'')+'\n\nTRATAMIENTO:\n- Inmunosupresores: '+d.inmunosupresor+'\n- Medicacion relevante: '+(d.medicacion||'Ninguna')+'\n\nCALENDARIO VACUNAL INFANTIL: '+d.calendarioVacunal+(d.calendarioNotas?'\n  Notas: '+d.calendarioNotas:'')+'\n\n===========================================\nDATOS DEL VIAJE'+diasStr+'\n===========================================\nDestinos: '+(d.destinos.join(' / ')||'No especificado')+'\nFecha salida: '+(d.fechaSalida||'No especificada')+'\nDuracion: '+(d.duracion?d.duracion+' dias':'No especificada')+'\nTipo de viaje: '+(d.tipoViaje.join(', ')||'No especificado')+(d.viajeNotas?'\nDetalles del viaje: '+d.viajeNotas:'')+'\nAlojamiento: '+(d.alojamiento.join(', ')||'No especificado')+'\nAlimentacion: '+(d.alimentacion.join(', ')||'No especificado')+'\nActividades de riesgo:\n'+(d.actividades.length?d.actividades.map(function(a){return '- '+a;}).join('\n'):'- Ninguna especificada')+(d.otrasActividades?'\n- '+d.otrasActividades:'')+'\nConsulta previa del viajero: '+d.consultaPrevia+(d.notasConsultaPrevia?'\n  Notas: '+d.notasConsultaPrevia:'')+malariaSection+'\n\n===========================================\nVACUNACION PREVIA DEL VIAJERO\n===========================================\nVacunas documentadas: '+(d.vacunasViajero.length?d.vacunasViajero.join(', '):'Ninguna')+(d.notasVacunasPrevias?'\nNotas: '+d.notasVacunasPrevias:'')+'\nQuimioprofilaxis paludica previa: '+d.quimioPrevia+(d.quimioPreviaFarmaco?' ('+d.quimioPreviaFarmaco+')':'')+(d.quimioTolerancia?' - Tolerancia: '+d.quimioTolerancia:'')+(d.quimioEA?' - EA: '+d.quimioEA:'')+'\n\n===========================================\nSOLICITUD\n===========================================\nPor favor indica:\n1. VACUNAS RECOMENDADAS:\n   a) Obligatorias (certificado internacional exigible)\n   b) Recomendadas segun destino y perfil\n   c) A considerar segun actividades/riesgo especifico\n   d) Contraindicadas o con precauciones en este paciente\n2. QUIMIOPROFILAXIS ANTIMALARIA (si aplica):\n   - Indicacion segun destino (ver info SEMTSI 2025 incluida arriba)\n   - Farmaco de eleccion y alternativas (considerando tolerancia previa)\n   - Posologia y duracion\n3. CONSIDERACIONES ESPECIALES dado el perfil clinico\n4. Priorizacion teniendo en cuenta los '+(d.diasHastaSalida!==null?d.diasHastaSalida+' dias disponibles':'dias disponibles')+' hasta la salida';
 
   document.getElementById('promptTitle').textContent='Prompt para Claude — '+d.id;
   document.getElementById('promptText').textContent=prompt;
@@ -1569,6 +1572,7 @@ function generateWord(){
       diasStr?wLabelValue('Tiempo disponible',diasStr):'',
       wLabelValue('Duracion',d.duracion?d.duracion+' dias':'No especificada'),
       wLabelValue('Tipo de viaje',d.tipoViaje.join(', ')||'No especificado'),
+      d.viajeNotas?wLabelValue('Detalles del viaje',d.viajeNotas):'',
       wLabelValue('Alojamiento',d.alojamiento.join(', ')||'No especificado'),
       wLabelValue('Alimentacion',d.alimentacion.join(', ')||'No especificado'),
       wLabelValue('Actividades de riesgo',d.actividades.length?d.actividades.join(', '):'Ninguna especificada'),
@@ -1876,8 +1880,8 @@ function deleteCase(uid){
 }
 function exportCSV(){
   const db=getDB();if(!db.length){alert('No hay casos guardados.');return;}
-  const cols=['id','grupoId','fechaConsulta','edad','sexo','embarazo','alergiasFarmacos','alergExcipientes','ap','hepAPasada','denguePasado','inmunosupresor','medicacion','calendarioVacunal','destinos','fechaSalida','diasHastaSalida','duracion','tipoViaje','alojamiento','alimentacion','actividades','consultaPrevia','vacunasViajero','quimioPrevia','quimioPreviaFarmaco','quimioTolerancia','quimioEA','notasConsulta'];
-  const header=['ID','Grupo','Fecha consulta','Edad','Sexo','Embarazo','Alergias farmacos','Excipientes','Antecedentes','Hepatitis A pasada','Dengue pasado','Inmunosupresor','Medicacion','Calendario vacunal','Destinos','Fecha salida','Dias hasta salida','Duracion dias','Tipo viaje','Alojamiento','Alimentacion','Actividades riesgo','Consulta previa','Vacunas previas','Quimioprofilaxis previa','Farmaco quimio','Tolerancia quimio','EA quimio','Notas consulta'];
+  const cols=['id','grupoId','fechaConsulta','edad','sexo','embarazo','alergiasFarmacos','alergExcipientes','ap','hepAPasada','denguePasado','inmunosupresor','medicacion','calendarioVacunal','destinos','fechaSalida','diasHastaSalida','duracion','tipoViaje','viajeNotas','alojamiento','alimentacion','actividades','consultaPrevia','vacunasViajero','quimioPrevia','quimioPreviaFarmaco','quimioTolerancia','quimioEA','notasConsulta'];
+  const header=['ID','Grupo','Fecha consulta','Edad','Sexo','Embarazo','Alergias farmacos','Excipientes','Antecedentes','Hepatitis A pasada','Dengue pasado','Inmunosupresor','Medicacion','Calendario vacunal','Destinos','Fecha salida','Dias hasta salida','Duracion dias','Tipo viaje','Detalles viaje','Alojamiento','Alimentacion','Actividades riesgo','Consulta previa','Vacunas previas','Quimioprofilaxis previa','Farmaco quimio','Tolerancia quimio','EA quimio','Notas consulta'];
   // Destinos: una pareja de columnas País N / Región N por destino
   const maxD=Math.max(1,...db.map(c=>arr(c.destinos).length));
   const dIdx=cols.indexOf('destinos');
@@ -2060,7 +2064,7 @@ function applyFormState(d){
   setVal('duracion',d.duracion);
   let tv=d.tipoViajeRaw,otro=d.otroViajeNotas||'';
   if(!Array.isArray(tv))tv=arr(d.tipoViaje).map(t=>{if(String(t).startsWith('Otro: ')){otro=t.slice(6);return 'Otro';}return t;});
-  setChecks('tipoViajeGroup',tv);setVal('otroViajeNotas',otro);
+  setChecks('tipoViajeGroup',tv);setVal('otroViajeNotas',otro);setVal('viajeNotas',d.viajeNotas);
   document.getElementById('otroViajeNotasBox').classList.toggle('hidden',!tv.includes('Otro'));
   setChecks('alojamientoGroup',d.alojamiento);setChecks('alimentacionGroup',d.alimentacion);
   setChecks('actividadesGroup',d.actividades);setVal('otrasActividades',d.otrasActividades);
@@ -2088,8 +2092,8 @@ function applyFormState(d){
 // CONSULTA EN CURSO (uno o varios viajeros)
 // ══════════════════════════════════════════
 // Campos del viaje que se comparten en un grupo (Consultas previas es individual)
-const TRIP_KEYS=['destinos','fechaConsultaISO','fechaConsulta','fechaSalida','diasHastaSalida','duracion','tipoViaje','tipoViajeRaw','otroViajeNotas','alojamiento','alimentacion','actividades','otrasActividades'];
-const TRIP_CMP=['destinos','fechaSalida','duracion','tipoViaje','alojamiento','alimentacion','actividades','otrasActividades'];
+const TRIP_KEYS=['destinos','fechaConsultaISO','fechaConsulta','fechaSalida','diasHastaSalida','duracion','tipoViaje','tipoViajeRaw','otroViajeNotas','viajeNotas','alojamiento','alimentacion','actividades','otrasActividades'];
+const TRIP_CMP=['destinos','fechaSalida','duracion','tipoViaje','viajeNotas','alojamiento','alimentacion','actividades','otrasActividades'];
 let SESSION=null;
 function blankMember(){return {tmpId:newUid(),uid:null,dirty:false,data:{destinos:[],fechaConsultaISO:todayISO()}};}
 function activeMember(){return SESSION.members[SESSION.active];}
@@ -2283,7 +2287,7 @@ function openRecord(uid,mode){
 // ── Búsqueda y recientes ──
 function dbMatches(c,q){
   const toks=normTxt(q).split(/\s+/).filter(Boolean);if(!toks.length)return true;
-  const hay=normTxt([c.id,c.iniciales,c.fechaNac,isoToES(c.fechaNac),arr(c.destinos).join(' '),c.fechaConsulta,c.fechaConsultaISO,arr(c.tipoViaje).join(' '),c.notasConsulta].join(' | '));
+  const hay=normTxt([c.id,c.iniciales,c.fechaNac,isoToES(c.fechaNac),arr(c.destinos).join(' '),c.fechaConsulta,c.fechaConsultaISO,arr(c.tipoViaje).join(' '),c.viajeNotas,c.notasConsulta].join(' | '));
   return toks.every(t=>hay.includes(t));
 }
 function sortedDB(db){
@@ -2372,6 +2376,7 @@ function tripText(d){
     '\nFecha salida: '+(d.fechaSalida||'No especificada')+(dh!==null?' ('+dh+' dias desde hoy)':'')+
     '\nDuracion: '+(d.duracion?d.duracion+' dias':'No especificada')+
     '\nTipo de viaje: '+(arr(d.tipoViaje).join(', ')||'No especificado')+
+    (d.viajeNotas?'\nDetalles del viaje: '+d.viajeNotas:'')+
     '\nAlojamiento: '+(arr(d.alojamiento).join(', ')||'No especificado')+
     '\nAlimentacion: '+(arr(d.alimentacion).join(', ')||'No especificado')+
     '\nActividades de riesgo: '+(arr(d.actividades).concat(d.otrasActividades?[d.otrasActividades]:[]).join(', ')||'Ninguna especificada');
@@ -2506,8 +2511,6 @@ function embarazoTexto(d){
 }
 function buildHistoriaText(d,companeros){
   const L=[];
-  const fc=d.fechaConsultaISO?isoToES(d.fechaConsultaISO):(d.fechaConsulta||'');
-  L.push('CONSULTA DEL VIAJERO'+(fc?' - '+fc:''));
   let pac=edadTexto(d)+(d.sexo?', '+(SEXO_TXT[d.sexo]||d.sexo):'');
   L.push(pac+'.');
   const emb=embarazoTexto(d);if(emb)L.push(emb+'.');
@@ -2518,10 +2521,11 @@ function buildHistoriaText(d,companeros){
   L.push('Destino: '+(arr(d.destinos).join('; ')||'no especificado')+'.');
   const dh=diasHasta(d.fechaSalida);
   const fechas=[];
-  if(d.fechaSalida)fechas.push('Salida '+isoToES(d.fechaSalida)+(dh!==null&&dh>=0?' ('+dh+' días)':''));
+  if(d.fechaSalida)fechas.push('Salida '+isoToES(d.fechaSalida)+(dh!==null&&dh>=0?' ('+(dh===0?'hoy':'en '+dh+(dh===1?' día':' días'))+')':''));
   if(d.duracion)fechas.push('duración '+d.duracion+' días');
   if(fechas.length)L.push(fechas.join(', ')+'.');
-  if(arr(d.tipoViaje).length)L.push('Motivo: '+arr(d.tipoViaje).map(lc).join(', ')+'.');
+  const motivo=[arr(d.tipoViaje).map(lc).join(', '),d.viajeNotas||''].filter(Boolean);
+  if(motivo.length)L.push('Motivo: '+motivo.join('. ')+'.');
   if(arr(d.alojamiento).length)L.push('Alojamiento: '+arr(d.alojamiento).map(lc).join(', ')+'.');
   if(arr(d.alimentacion).length)L.push('Alimentación: '+arr(d.alimentacion).map(lc).join(', ')+'.');
   const act=arr(d.actividades).map(lc).concat(d.otrasActividades?[d.otrasActividades]:[]);
@@ -2646,17 +2650,23 @@ const PLAN_SHEETS={
         {id:'a_polio',short:'polio',txt:'Polio: tres dosis 0 días 1-2 meses 6-12 meses. Recuerdo: una sola dosis. Requiere pago de tasa.'},
         {id:'a_rabia',short:'rabia',txt:'Rabia: 0 días 7 días 21-28 días. Requiere pago de tasa.'},
         {id:'a_men',short:'meningitis tetravalente',txt:'Meningitis tetravalente: 0 días.'},
-        {id:'a_dengue',viva:true,restr:['Dengue'],short:'dengue (Qdenga®)',txt:'Qdenga®: dos dosis 0 días 3 meses.'},
+        {id:'a_dengue',den:true,viva:true,restr:['Dengue'],short:'dengue (Qdenga®)',txt:'Qdenga®: dos dosis 0 días 3 meses.'},
         {id:'a_tv_cvi',viva:true,short:'triple vírica',txt:'Sarampión-rubéola-parotiditis (vacuna triple vírica): 0 días 1 mes.'},
         {id:'a_tifi',restr:['Fiebre tifoidea (inyectable y oral)'],short:'fiebre tifoidea inyectable',txt:'Fiebre tifoidea inyectable: una dosis. Duración de la inmunidad: 2-3 años.'},
         {id:'a_hepa',restr:['Hepatitis A'],short:'hepatitis A',txt:'Hepatitis A: dos dosis 0 días 6-18 meses.'}
       ]},
-      {tipo:'cs',titulo:'Vacunas — Centro de Salud',items:[
+      {tipo:'cs',titulo:'Centro de Salud — Vacunas y serología',items:[
         {id:'a_td',short:'tétanos-difteria',txt:'Tétanos-difteria: 5 dosis. 0 días 1 mes 6-12 meses a los 10 años a los 10 años. Completadas las cinco dosis, no se recomiendan dosis de recuerdo (valorar dosis adicionales en caso de herida). Vacunados correctamente: se recomienda la administración de una única dosis de recuerdo en torno a los 65 años.'},
         {id:'a_hepb',short:'hepatitis B',txt:'Hepatitis B: tres dosis 0 días 1 mes 6 meses. Pauta rápida (Engerix B®) cuatro dosis: 0 días 7 días 21-28 días 1 año.'},
         {id:'a_tv_cs',viva:true,short:'triple vírica',txt:'Sarampión-rubéola-parotiditis (vacuna triple vírica): 0 días 1 mes.'},
         {id:'a_gripe',short:'gripe',txt:'Gripe.'},
         {id:'a_covid',short:'COVID-19',txt:'COVID-19.'}
+      ],subs:[
+        {titulo:'Solicitar serología',items:[
+          {id:'a_s_vha',ser:true,short:'IgG anti-VHA',txt:'IgG anti-VHA (hepatitis A)'},
+          {id:'a_s_vhb',ser:true,short:'anti-HBs',txt:'Anti-HBs (hepatitis B)'},
+          {id:'a_s_sar',ser:true,short:'IgG sarampión',txt:'IgG sarampión'}
+        ]}
       ]},
       {tipo:'farm',titulo:'Vacunas — Venta en farmacias',items:[
         {id:'a_chik',short:'chikungunya (Vimkunya®)',txt:'Vimkunya®: una dosis.'},
@@ -2688,15 +2698,21 @@ const PLAN_SHEETS={
         {id:'p_rabia',short:'rabia',txt:'Rabia: 0 días 7 días 21-28 días.'},
         {id:'p_tbe',short:'encefalitis centroeuropea (FSME-IMMUNE® Junior)',txt:'Encefalitis Centro-Europea (FSME-IMMUNE® Junior; de 1 a 15 años): tres dosis 0 días 1-3 meses 5-12 meses después de la segunda. Si viaja o persiste en área de riesgo recuerdo a los 3 años de la última dosis; las siguientes dosis de refuerzo se aplican cada 5 años. Requiere pago de tasa.'},
         {id:'p_polio',short:'polio (dosis de recuerdo)',txt:'Polio: dosis de recuerdo. Se deben haber administrado cuatro dosis hasta los 7 años de edad o tres dosis a partir de los 7 años de edad.'},
-        {id:'p_dengue',viva:true,restr:['Dengue'],short:'dengue (Qdenga®)',txt:'Qdenga®: dos dosis 0 días 3 meses. A partir de los 4 años de edad.'},
+        {id:'p_dengue',den:true,viva:true,restr:['Dengue'],short:'dengue (Qdenga®)',txt:'Qdenga®: dos dosis 0 días 3 meses. A partir de los 4 años de edad.'},
         {id:'p_colera',short:'cólera oral (Vaxchora®)',txt:'Vaxchora® vía oral; 0 días. En niños de 2 a < 6 años la preparación varía.'},
         {id:'p_tifi',restr:['Fiebre tifoidea (inyectable y oral)'],short:'fiebre tifoidea inyectable',txt:'Fiebre tifoidea inyectable: una dosis. Duración de la inmunidad: 2-3 años.'},
         {id:'p_hepa',restr:['Hepatitis A'],short:'hepatitis A infantil',txt:'Hepatitis A infantil: dos dosis 0 días 6-12 meses.'}
       ]},
-      {tipo:'cs',titulo:'Vacunas — Centro de Salud. Área de Salud',items:[
+      {tipo:'cs',titulo:'Centro de Salud. Área de Salud — Vacunas y serología',items:[
         {id:'p_tdpa',short:'tétanos-difteria-tosferina',txt:'Tétanos-difteria-tosferina.'},
         {id:'p_hepb',short:'hepatitis B',txt:'Hepatitis B.'},
         {id:'p_tv',viva:true,short:'triple vírica',txt:'Sarampión-rubéola-parotiditis (vacuna triple vírica).'}
+      ],subs:[
+        {titulo:'Solicitar serología',items:[
+          {id:'p_s_vha',ser:true,short:'IgG anti-VHA',txt:'IgG anti-VHA (hepatitis A)'},
+          {id:'p_s_vhb',ser:true,short:'anti-HBs',txt:'Anti-HBs (hepatitis B)'},
+          {id:'p_s_sar',ser:true,short:'IgG sarampión',txt:'IgG sarampión'}
+        ]}
       ]},
       {tipo:'farm',titulo:'Vacunas — Venta en farmacias',items:[
         {id:'p_ej',short:'encefalitis japonesa (Ixiaro®)',txt:'Encefalitis Japonesa. Ixiaro®: dos dosis 0 días 28 días (entre 2 meses y 3 años, cada dosis es de 0,25 ml).'},
@@ -2717,13 +2733,37 @@ const PLAN_SHEETS={
 
 function esPediatrico(d){const e=parseInt(d&&d.edad);return !isNaN(e)&&e<16;}
 function planSheet(d){return esPediatrico(d)?PLAN_SHEETS.pediatrico:PLAN_SHEETS.adulto;}
-function grupoItems(g){return g.items||[].concat(...(g.subs||[]).map(s=>s.items));}
-function normPlan(p){p=(p&&typeof p==='object')?p:{};return {sel:p.sel||{},env:p.env||{},fa:p.fa||{}};}
+function grupoItems(g){return (g.items||[]).concat(...(g.subs||[]).map(s=>s.items));}
+function normPlan(p){p=(p&&typeof p==='object')?p:{};return {sel:p.sel||{},env:p.env||{},fa:p.fa||{},den:p.den||{}};}
 function getPlan(){const e=document.getElementById('planVac');try{return normPlan(JSON.parse(e&&e.value||'{}'));}catch(x){return normPlan({});}}
 function setPlan(p){document.getElementById('planVac').value=JSON.stringify(p);}
 
 // ── Checklist de fiebre amarilla ──
 const LIVE_PREVIAS=['Fiebre amarilla','Dengue','Chikungunya'];
+// Año de hoy y, si las 4 semanas previas caen en el anterior (enero), también ese
+function anyosRecientes(d){
+  const f=new Date((d.fechaConsultaISO||todayISO())+'T12:00:00');const a=[String(f.getFullYear())];
+  f.setDate(f.getDate()-28);if(!a.includes(String(f.getFullYear())))a.push(String(f.getFullYear()));
+  return a;
+}
+// Avisos sobre otras vacunas vivas: ya puestas este año o pautadas hoy. excluir(i) = la propia vacuna
+function vivasAuto(d,excluir){
+  const anyos=anyosRecientes(d);const st=normPlan(d.planVac);
+  const prev=getDetalle(d).filter(x=>LIVE_PREVIAS.includes(x.v)&&anyos.includes(String(x.anyo)));
+  const hoy=[].concat(...planSheet(d).grupos.map(grupoItems)).filter(i=>(i.viva||i.fa)&&!excluir(i)&&st.sel[i.id]).map(i=>i.short);
+  const notas=[];
+  if(prev.length)notas.push('Consta '+prev.map(x=>x.v.toLowerCase()+' en '+x.anyo).join(', ')+': comprobar la fecha exacta');
+  if(hoy.length)notas.push('Pautas también '+joinY(hoy)+': administrar el mismo día o separar 4 semanas');
+  return {s:prev.length?'risk':null,why:notas.join('. ')};
+}
+function marcarItems(it,manual){
+  it.forEach(x=>{
+    const man=manual[x.k];
+    x.manual=man!==undefined;
+    x.checked=x.manual?!!man:x.auto.s==='ok';
+  });
+  return it;
+}
 function faItems(d){
   const ped=esPediatrico(d);
   const edad=parseInt(d.edad);
@@ -2732,21 +2772,15 @@ function faItems(d){
   const txtAl=normTxt([d.alergiasFarmacos,d.otrasAlergias].join(' '));
   const txtAP=normTxt([d.otrosAP,d.medicacion].join(' '));
   const apI=arr(d.ap).filter(x=>['Inmunodeficiencia primaria','VIH','Neoplasia activa','Trasplante'].includes(x));
-  const anyoAct=String(new Date().getFullYear());
+  const st=normPlan(d.planVac);
   const it=[];
   // Huevo
   const huevo=arr(d.alergExcipientes).includes('Huevo/ovoalbumina')||/huevo|ovoalb|pollo/.test(txtAl);
   it.push({k:'huevo',corto:'alergia al huevo',txt:'No alergia al huevo ni a proteínas de pollo',
     auto:huevo?{s:'risk',why:'Consta alergia al huevo en Antecedentes'}:{s:'ok',why:'No consta alergia al huevo en Antecedentes'}});
   // Vacunas vivas
-  const vivPrev=getDetalle(d).filter(x=>LIVE_PREVIAS.includes(x.v)&&String(x.anyo)===anyoAct);
-  const st=normPlan(d.planVac);
-  const vivHoy=[].concat(...planSheet(d).grupos.map(grupoItems)).filter(i=>i.viva&&st.sel[i.id]).map(i=>i.short);
-  const notas=[];
-  if(vivPrev.length)notas.push('Consta '+vivPrev.map(x=>x.v.toLowerCase()).join(', ')+' en '+anyoAct+': comprobar la fecha exacta');
-  if(vivHoy.length)notas.push('Pautas también '+joinY(vivHoy)+': administrar el mismo día o separar 4 semanas');
   it.push({k:'vivas',corto:'vacunas de virus vivos en las 4 semanas previas',txt:'No vacunas de virus vivos en las últimas 4 semanas (salvo que se administren el mismo día)',
-    auto:{s:vivPrev.length?'risk':null,why:notas.join('. ')}});
+    auto:vivasAuto(d,i=>i.fa)});
   // Timo
   const timo=/timo|timect|miasten/.test(txtAP);
   it.push({k:'timo',corto:'patología tímica',txt:'Sin alteraciones del timo (timoma, miastenia gravis, timectomía)',
@@ -2792,15 +2826,54 @@ function faItems(d){
     else a={s:'ok',why:edad+' años'};
     it.push({k:'edad',corto:'edad ≥60 años',txt:'Edad menor de 60 años (60 o más: mayor riesgo de enfermedad viscerotrópica; valorar riesgo-beneficio)',auto:a});
   }
-  it.forEach(x=>{
-    const man=st.fa[x.k];
-    x.manual=man!==undefined;
-    x.checked=x.manual?!!man:x.auto.s==='ok';
-  });
-  return it;
+  return marcarItems(it,st.fa);
 }
-function faPendientes(d){return faItems(d).filter(x=>!x.checked);}
-function faSeleccionada(d){const st=normPlan(d.planVac);return planSheet(d).grupos.some(g=>grupoItems(g).some(i=>i.fa&&st.sel[i.id]));}
+
+// ── Checklist de dengue (Qdenga®; ficha técnica AEMPS, secciones 4.3-4.6) ──
+function denItems(d){
+  const edad=parseInt(d.edad),sexo=d.sexo||'',emb=d.embarazo||'';
+  const fertil=sexo==='M'&&edad>=12&&edad<=55;
+  const it=[];
+  // Inmunodepresión
+  const inm=d.inmunosupresor||'';
+  const apI=arr(d.ap).filter(x=>['Inmunodeficiencia primaria','VIH','Neoplasia activa','Trasplante'].includes(x));
+  let ai;
+  if(inm&&inm!=='No')ai={s:'risk',why:'Tratamiento inmunosupresor: '+lc(inm)};
+  else if(apI.filter(x=>x!=='VIH').length)ai={s:'risk',why:'Antecedente: '+apI.join(', ')};
+  else if(apI.includes('VIH'))ai={s:'risk',why:'VIH: contraindicada si es sintomático o hay deterioro de la función inmunitaria'};
+  else ai={s:'ok',why:''};
+  it.push({k:'inmuno',corto:'inmunosupresión',txt:'Sin inmunosupresión (inmunodeficiencia congénita o adquirida, VIH con inmunidad alterada, quimioterapia, corticoides a dosis altas ≥2 semanas en las 4 semanas previas)',auto:ai});
+  // Vacunas vivas
+  it.push({k:'vivas',corto:'vacunas vivas atenuadas en las 4 semanas previas',txt:'No vacunas vivas atenuadas en las últimas 4 semanas (salvo que se administren el mismo día)',auto:vivasAuto(d,i=>i.den)});
+  // Edad
+  const m=edadMeses(d.fechaNac,d.fechaConsultaISO||todayISO());
+  let ae;let valorado='';
+  if(m==null||m<0)ae={s:null,why:'Sin fecha de nacimiento'};
+  else if(m<48){ae={s:'risk',why:edadTexto(d)+': no indicada en menores de 4 años'};valorado='edad <4 años';}
+  else if(m>=61*12){ae={s:'risk',why:edadTexto(d)+': sin datos de uso en mayores de 60 años, valorar riesgo-beneficio'};valorado='edad >60 años';}
+  else ae={s:'ok',why:''};
+  it.push({k:'edad',corto:valorado||'edad <4 o >60 años',txt:'Edad entre 4 y 60 años',auto:ae,valorado});
+  // Embarazo y lactancia
+  const noAplica=sexo==='H'||(sexo==='M'&&!isNaN(edad)&&!fertil);
+  let ab;
+  if(emb==='Embarazada confirmada')ab={s:'risk',why:'Embarazo confirmado'};
+  else if(emb==='Posible')ab={s:'risk',why:'Posible embarazo no descartado'};
+  else if(emb==='Lactancia')ab={s:'risk',why:'Lactancia: contraindicada según ficha técnica, sin límite de edad del lactante'};
+  else if(emb==='No / no aplica'||noAplica)ab={s:'ok',why:''};
+  else ab={s:null,why:fertil?'Posibilidad de embarazo sin contestar en Paciente':''};
+  it.push({k:'emb',corto:'embarazo/lactancia',txt:'No embarazo ni lactancia (evitar el embarazo durante 1 mes tras la vacunación)',auto:ab});
+  return marcarItems(it,normPlan(d.planVac).den);
+}
+
+// ── Checklists activos según lo marcado ──
+const CHECKLISTS={fa:{nombre:'Fiebre amarilla',items:faItems},den:{nombre:'Dengue',items:denItems}};
+function checklistsActivos(d){
+  const st=normPlan(d.planVac);const items=[].concat(...planSheet(d).grupos.map(grupoItems));
+  return Object.keys(CHECKLISTS).filter(k=>items.some(i=>i[k]&&st.sel[i.id])).map(k=>{
+    const it=CHECKLISTS[k].items(d);
+    return {k,nombre:CHECKLISTS[k].nombre,it,pend:it.filter(x=>!x.checked)};
+  });
+}
 
 // ── Render de la pestaña ──
 function renderPlan(){
@@ -2817,64 +2890,66 @@ function renderPlan(){
     let h=`<div class="plan-row${on?' on':''}"><label class="plan-lab"><input type="checkbox" ${on?'checked':''} onchange="planToggle('${i.id}',this.checked)"><span class="plan-txt">${escH(i.txt)}${rs.length?`<span class="plan-restr">No administrar por edad (${escH(restrLim[rs[0]])})</span>`:''}</span></label>`;
     if(i.env)h+=`<span class="plan-env">Nº envases <input type="number" min="0" value="${escH(st.env[i.id]||'')}" oninput="planEnv('${i.id}',this.value)"></span>`;
     h+='</div>';
-    if(i.fa&&on)h+=faBoxHtml(d);
+    if(on)Object.keys(CHECKLISTS).forEach(k=>{if(i[k])h+=checkBoxHtml(k,d);});
     return h;
   };
   el.innerHTML=sh.grupos.map(g=>`<div class="card"><div class="card-title">${escH(g.titulo)}</div>
     ${g.nota?`<p class="plan-note">${escH(g.nota)}</p>`:''}
-    ${g.items?g.items.map(row).join(''):g.subs.map(s=>`<div class="plan-sub">${escH(s.titulo)}</div>${s.nota?`<p class="plan-note">${escH(s.nota)}</p>`:''}${s.items.map(row).join('')}`).join('')}
+    ${(g.items||[]).map(row).join('')}${(g.subs||[]).map(s=>`<div class="plan-sub">${escH(s.titulo)}</div>${s.nota?`<p class="plan-note">${escH(s.nota)}</p>`:''}${s.items.map(row).join('')}`).join('')}
   </div>`).join('');
 }
-function faBoxHtml(d){
-  const it=faItems(d);
+function checkBoxHtml(tipo,d){
+  const it=CHECKLISTS[tipo].items(d);
   const pend=it.filter(x=>!x.checked);
-  return `<div class="fa-box"><h4>Fiebre amarilla — comprobación de contraindicaciones</h4>
-    ${it.map(x=>`<label class="fa-item"><input type="checkbox" ${x.checked?'checked':''} onchange="faToggle('${x.k}',this.checked)"><span>${escH(x.txt)}${!x.manual&&x.auto.s==='ok'?'<span class="fa-tag">✓ del cuestionario</span>':''}${x.auto.why&&(x.auto.s==='risk'||!x.checked||x.k==='vivas')?`<span class="fa-why${x.auto.s==='risk'?' risk':''}">${x.auto.s==='risk'?'⚠ ':''}${escH(x.auto.why)}</span>`:''}</span></label>`).join('')}
+  return `<div class="fa-box"><h4>${CHECKLISTS[tipo].nombre} — comprobación de contraindicaciones</h4>
+    ${it.map(x=>`<label class="fa-item"><input type="checkbox" ${x.checked?'checked':''} onchange="checkToggle('${tipo}','${x.k}',this.checked)"><span>${escH(x.txt)}${!x.manual&&x.auto.s==='ok'?'<span class="fa-tag">✓ del cuestionario</span>':''}${x.auto.why&&(x.auto.s==='risk'||!x.checked||x.k==='vivas')?`<span class="fa-why${x.auto.s==='risk'?' risk':''}">${x.auto.s==='risk'?'⚠ ':''}${escH(x.auto.why)}</span>`:''}</span></label>`).join('')}
     ${pend.length?`<div class="fa-pend">⚠ Pendiente de descartar: ${escH(pend.map(x=>x.corto).join(', '))}</div>`:'<div class="fa-ok">✓ Contraindicaciones descartadas</div>'}
   </div>`;
 }
 function planToggle(id,on){const p=getPlan();if(on)p.sel[id]=true;else delete p.sel[id];setPlan(p);setTimeout(renderPlan,0);}
 function planEnv(id,v){const p=getPlan();if(v)p.env[id]=v;else delete p.env[id];setPlan(p);}
-function faToggle(k,on){const p=getPlan();p.fa[k]=on;setPlan(p);setTimeout(renderPlan,0);}
+function checkToggle(tipo,k,on){const p=getPlan();p[tipo][k]=on;setPlan(p);setTimeout(renderPlan,0);}
 
 // ── Selección agrupada (para resumen e historia) ──
-function joinY(a){a=a.filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];}
+function joinY(a){a=a.filter(Boolean);if(a.length<2)return a[0]||'';const u=a[a.length-1];return a.slice(0,-1).join(', ')+(/^h?i/i.test(u)?' e ':' y ')+u;}
+// Quita el nombre comercial: "dengue (Qdenga®)" → "dengue"
+function sinMarca(s){return s.replace(/ \([^)]*®[^)]*\)/g,'');}
 function planSeleccion(d){
   const st=normPlan(d.planVac);
-  const out={cvi:[],cs:[],farm:[],qp:[],res:[]};
+  const out={cvi:[],cs:[],ser:[],farm:[],qp:[],res:[]};
   planSheet(d).grupos.forEach(g=>grupoItems(g).forEach(i=>{
     if(!st.sel[i.id])return;
     const n=st.env[i.id];
-    out[g.tipo].push(i.short+(i.env&&n?' ('+n+(String(n)==='1'?' envase':' envases')+')':''));
+    out[i.ser?'ser':g.tipo].push(i.short+(i.env&&n?' ('+n+(String(n)==='1'?' envase':' envases')+')':''));
   }));
   return out;
 }
 function planHistoriaLineas(d){
   const s=planSeleccion(d);const L=[];
-  if(s.cvi.length)L.push('Pauto '+joinY(s.cvi)+'.');
-  if(faSeleccionada(d)){
-    const it=faItems(d);const pend=it.filter(x=>!x.checked);
-    L.push(pend.length?'Fiebre amarilla: pendiente de descartar '+joinY(pend.map(x=>x.corto))+'.'
-      :'Fiebre amarilla: descartadas contraindicaciones ('+it.map(x=>x.corto).join(', ')+').');
-  }
-  if(s.farm.length)L.push('Recomiendo (venta en farmacia): '+joinY(s.farm)+'.');
-  if(s.cs.length)L.push('Recomiendo vacunación en su CS de '+joinY(s.cs)+'.');
+  const vac=a=>joinY(a.map(sinMarca));
+  if(s.cvi.length)L.push('Pauto '+vac(s.cvi)+'.');
+  checklistsActivos(d).forEach(c=>{
+    if(c.pend.length){L.push(c.nombre+': pendiente de descartar '+joinY(c.pend.map(x=>x.corto))+'.');return;}
+    // Un límite de edad que se supera no se "descarta": se deja constancia de que se ha valorado
+    const val=c.it.filter(x=>x.valorado);
+    L.push(c.nombre+': descartadas contraindicaciones ('+c.it.filter(x=>!x.valorado).map(x=>x.corto).join(', ')+').'
+      +(val.length?' '+val.map(x=>x.valorado.charAt(0).toUpperCase()+x.valorado.slice(1)).join(', ')+': valorado riesgo-beneficio.':''));
+  });
+  if(s.farm.length)L.push('Recomiendo vacunación de '+vac(s.farm)+'.');
+  if(s.cs.length)L.push('Recomiendo vacunación en su CS de '+vac(s.cs)+'.');
+  if(s.ser.length)L.push('Recomiendo realizar serología de '+joinY(s.ser)+' en su Centro de Salud.');
   if(s.qp.length)L.push('Recomiendo profilaxis antimalárica con '+joinY(s.qp)+'.');
   if(s.res.length)L.push('Recomiendo tratamiento de reserva de malaria con '+joinY(s.res)+'.');
   return L;
 }
 function buildPlanSummary(d){
   const s=planSeleccion(d);
-  const rows=[['Pauto (CVI)',s.cvi],['Venta en farmacia',s.farm],['En su centro de salud',s.cs],['Profilaxis antimalárica',s.qp],['Tratamiento de reserva',s.res]].filter(r=>r[1].length);
-  let fa='';
-  if(faSeleccionada(d)){
-    const pend=faPendientes(d);
-    fa=pend.length?`<div style="margin-top:8px;border:1px solid #f0c0bb;background:#fdecea;border-radius:6px;padding:8px 12px;font-size:12px;color:#922b21;font-weight:600">⚠ Fiebre amarilla: pendiente de descartar ${escH(pend.map(x=>x.corto).join(', '))}</div>`
-      :`<div style="margin-top:8px;font-size:12px;color:var(--accent);font-weight:600">✓ Fiebre amarilla: contraindicaciones descartadas</div>`;
-  }
+  const rows=[['Pauto (CVI)',s.cvi],['Venta en farmacia',s.farm],['En su centro de salud',s.cs],['Serología en su centro de salud',s.ser],['Profilaxis antimalárica',s.qp],['Tratamiento de reserva',s.res]].filter(r=>r[1].length);
+  const chk=checklistsActivos(d).map(c=>c.pend.length?`<div style="margin-top:8px;border:1px solid #f0c0bb;background:#fdecea;border-radius:6px;padding:8px 12px;font-size:12px;color:#922b21;font-weight:600">⚠ ${c.nombre}: pendiente de descartar ${escH(c.pend.map(x=>x.corto).join(', '))}</div>`
+    :`<div style="margin-top:8px;font-size:12px;color:var(--accent);font-weight:600">✓ ${c.nombre}: contraindicaciones descartadas</div>`).join('');
   return `<div class="summary-block"><h3>Vacunas a administrar · ${escH(planSheet(d).titulo.toLowerCase())}</h3>
     ${rows.length?rows.map(r=>`<div class="summary-row"><span class="summary-key">${r[0]}</span><span>${escH(r[1].join('; '))}</span></div>`).join(''):'<div class="summary-row"><span class="summary-key">Nada marcado</span><span>—</span></div>'}
-    ${fa}
+    ${chk}
   </div>`;
 }
 
