@@ -164,6 +164,31 @@ label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-tra
 .fa-why.risk{color:var(--danger);font-weight:500}
 .fa-pend{margin-top:8px;font-size:12px;font-weight:600;color:var(--danger)}
 .fa-ok{margin-top:8px;font-size:12px;font-weight:600;color:var(--accent)}
+/* Cambio de viajero desde la barra fija */
+.sticky-wrap{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sticky-other{display:inline-flex;align-items:center;gap:5px;background:#fff;color:var(--primary);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.sticky-other:hover{border-color:var(--accent);background:var(--accent-light)}
+.sticky-other small{opacity:.65;font-size:11px;font-weight:400}
+/* Lista de hoy en la barra lateral */
+.recent-item{position:relative;padding-right:30px}
+.ri-x{position:absolute;right:8px;top:8px;background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:12px;display:none;padding:2px 4px}
+.recent-item:hover .ri-x{display:block}
+.ri-x:hover{color:#fff}
+/* Matriz de vacunas a administrar (grupo) */
+table.mx tr.mx-grp td{background:var(--accent-light);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);padding:6px 8px}
+table.mx td.mx-na{color:#c8c4bb}
+table.mx td.mx-on{background:#eef6f1}
+table.mx th.mx-p{cursor:pointer}
+table.mx th.mx-p small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)}
+.mx-c .mx-env{width:54px;padding:3px 4px;font-size:12px;margin-left:4px;display:inline-block}
+.mx-restr{font-size:10px;color:var(--danger);font-weight:600;margin-left:3px}
+.mx-chk{margin-left:4px;font-weight:700;font-size:12px;cursor:help}.mx-chk.warn{color:var(--danger)}.mx-chk.ok{color:var(--accent)}
+.plan-row .plan-dose select{width:auto;padding:4px 6px;font-size:13px}
+/* Aviso de paciente ya registrado */
+.dup-modal{max-width:580px}
+.dup-ep{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.dup-ep .de-txt{flex:1;font-size:13px;line-height:1.5}
+.dup-ep .de-txt small{color:var(--text-muted)}
 .file-modal{max-width:520px}.file-modal .opts{display:flex;flex-direction:column;gap:10px}.file-modal .opts .btn{width:100%;text-align:left}
 </style>
 </head>
@@ -196,7 +221,7 @@ label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-tra
 <main class="main-content">
 <div id="groupBar" class="group-bar"></div>
 <div id="stepBar" class="step-bar">
-  <span id="stickyPatient" class="sticky-patient hidden"></span>
+  <span id="stickyPatient" class="sticky-wrap hidden"></span>
   <div class="step-tabs">
     <button class="step-tab active" data-sec="paciente" onclick="showSection('paciente')"><span>1</span>Paciente</button>
     <button class="step-tab" data-sec="antecedentes" onclick="showSection('antecedentes')"><span>2</span>Antecedentes</button>
@@ -218,8 +243,8 @@ label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-tra
   <div class="card">
     <div class="card-title">Identificación</div>
     <div class="form-grid">
-      <div class="form-group"><label>Iniciales <span class="req">*</span></label><input type="text" id="iniciales" maxlength="5" placeholder="Ej: EGL" oninput="this.value=this.value.toUpperCase();updateID()"></div>
-      <div class="form-group"><label>Fecha de nacimiento <span class="req">*</span></label><input type="date" id="fechaNac" onchange="calcularEdad();updateID()"></div>
+      <div class="form-group"><label>Iniciales <span class="req">*</span></label><input type="text" id="iniciales" maxlength="5" placeholder="Ej: EGL" oninput="this.value=this.value.toUpperCase();updateID();scheduleDupCheck()"></div>
+      <div class="form-group"><label>Fecha de nacimiento <span class="req">*</span></label><input type="date" id="fechaNac" onchange="calcularEdad();updateID();scheduleDupCheck()"></div>
       <div class="form-group"><label>Edad (calculada)</label><input type="number" id="edad" readonly style="background:#f9f9f9"><small id="edadMesesHint" style="font-size:11px;color:var(--text-muted)"></small></div>
       <div class="form-group" id="edadPedWarnBox" style="display:none;grid-column:span 2"></div>
       <div class="form-group" id="edadVacunaWarnBox" style="display:none;grid-column:span 2">
@@ -235,7 +260,7 @@ label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-tra
           <div class="radio-chip" onclick="selectRadio('sexo','M',this)">Mujer</div>
           <div class="radio-chip" onclick="selectRadio('sexo','O',this)">Otro/NS</div>
         </div>
-        <input type="hidden" id="sexo" onchange="updateID();toggleEmbarazo()">
+        <input type="hidden" id="sexo" onchange="updateID();toggleEmbarazo();scheduleDupCheck()">
       </div>
     </div>
     <div id="embarazoSection" class="hidden" style="margin-top:16px">
@@ -528,6 +553,7 @@ label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-tra
 <div class="tab-content" id="sec-plan">
   <div class="section-header"><h2>Vacunas a administrar</h2><p id="planSubtitle">Marca lo que pautas o recomiendas en esta consulta</p></div>
   <input type="hidden" id="planVac" value="">
+  <div id="groupPlanMatrix"></div>
   <div id="planContent"></div>
   <div class="action-bar">
     <button class="btn btn-secondary" onclick="showSection('vacunas')">Atras</button>
@@ -657,6 +683,18 @@ label.fa-item{display:flex;gap:9px;align-items:flex-start;padding:5px 0;text-tra
       <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
       <button class="btn btn-danger" id="modalConfirmBtn">Confirmar</button>
     </div>
+  </div>
+</div>
+<div id="dupOverlay" class="modal-overlay hidden">
+  <div class="modal dup-modal">
+    <h3>Este paciente ya está registrado</h3>
+    <p id="dupMsg"></p>
+    <div id="dupList" style="max-height:300px;overflow-y:auto;margin-bottom:16px"></div>
+    <div class="modal-actions" style="flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="dupIgnore()" title="Mismas iniciales, fecha y sexo pero es otra persona">No es el mismo paciente</button>
+      <button class="btn btn-primary" onclick="dupNewTrip()">+ Abrir un viaje nuevo</button>
+    </div>
+    <p style="font-size:12px;margin:12px 0 0">El viaje nuevo empieza con sus antecedentes y vacunas previas (incluidas las pautadas aquí en el último viaje) y con el viaje y las vacunas a administrar en blanco.</p>
   </div>
 </div>
 <div id="fileOverlay" class="modal-overlay hidden">
@@ -1016,10 +1054,19 @@ function renderStickyPatient(){
   const fn=document.getElementById('fechaNac').value;
   const ed=document.getElementById('edad').value;
   const sx=document.getElementById('sexo').value;
-  if(!ini&&!fn){el.classList.add('hidden');el.innerHTML='';return;}
+  const grupo=SESSION&&SESSION.members&&SESSION.members.length>1;
+  if(!ini&&!fn&&!grupo){el.classList.add('hidden');el.innerHTML='';return;}
   const edT=fn?edadTexto({fechaNac:fn,edad:ed,fechaConsultaISO:document.getElementById('fechaConsultaInput').value||todayISO()}):'';
   const meta=[edT,SEXO_TXT[sx]||''].filter(Boolean).join(', ');
-  el.innerHTML='👤 '+escH(ini||'¿?')+(meta?' <small>'+escH(meta)+'</small>':'');
+  const activo='<span class="sticky-patient">👤 '+escH(ini||(grupo?'Viajero '+(SESSION.active+1):'¿?'))+(meta?' <small>'+escH(meta)+'</small>':'')+'</span>';
+  if(!grupo){el.innerHTML=activo;el.classList.remove('hidden');return;}
+  // En grupo: el activo resaltado y los demás como botones para cambiar sin subir a la barra del grupo
+  el.innerHTML=SESSION.members.map((m,i)=>{
+    if(i===SESSION.active)return activo;
+    const d=m.data||{};
+    const mt=[d.edad!==''&&d.edad!=null?d.edad+'a':'',d.sexo||''].filter(Boolean).join(' ');
+    return `<button class="sticky-other" onclick="switchMember(${i})" title="Cambiar a este viajero">${escH(d.iniciales||'Viajero '+(i+1))}${mt?` <small>${escH(mt)}</small>`:''}</button>`;
+  }).join('');
   el.classList.remove('hidden');
 }
 function toggleEmbarazo(){
@@ -2197,6 +2244,7 @@ function renderTabs(){
     h+=`<span class="gb-spacer"></span><label class="gb-toggle" title="Destinos, fechas, tipo de viaje, alojamiento, alimentación y actividades comunes a todos"><input type="checkbox" ${SESSION.sharedTrip?'checked':''} onchange="toggleSharedTrip(this.checked)"> Viaje compartido</label><button class="btn btn-accent btn-sm" onclick="saveGroup()">Guardar grupo</button>`;
   }
   bar.innerHTML=h;
+  renderStickyPatient();
 }
 function renderViajeBanner(){
   const el=document.getElementById('viajeSharedBanner');if(!el)return;
@@ -2222,6 +2270,8 @@ function saveMember(m){
       if(String(rec.id).split('-v')[0]===String(db[i].id).split('-v')[0])rec.id=db[i].id;
       m.data.id=rec.id;
       rec.creado=db[i].creado||db[i].fechaConsultaISO;rec.actualizado=now;
+      // La posición en la lista de hoy vive en la base de datos, no en la ficha abierta
+      if(db[i].enLista)rec.enLista=db[i].enLista;else delete rec.enLista;
       db[i]=rec;saveDB(db);m.dirty=false;return 'actualizado';
     }
     m.uid=null;
@@ -2230,10 +2280,12 @@ function saveMember(m){
   const existing=db.filter(c=>c.id===baseId||c.id.startsWith(baseId+'-v'));
   let id=baseId;
   if(existing.length>0){
-    if(!confirm('Ya existe un caso con ID "'+baseId+'" (posible visita repetida). ¿Guardar como nueva visita?'))return 'cancelado';
-    id=baseId+'-v'+(existing.length+1);
+    // Si ya eligió «viaje nuevo» en el aviso de paciente repetido, no se vuelve a preguntar
+    if(m.nuevoViajeDe!==baseId&&!confirm('Ya existe un caso con ID "'+baseId+'" (posible visita repetida). ¿Guardar como nueva visita?'))return 'cancelado';
+    const nums=existing.map(c=>{const mm=String(c.id).match(/-v(\d+)$/);return mm?+mm[1]:1;});
+    id=baseId+'-v'+(Math.max(...nums)+1);
   }
-  const rec=clone(d);rec.id=id;rec.uid=newUid();rec.grupoId=grupoId;rec.creado=now;rec.actualizado=now;
+  const rec=clone(d);rec.id=id;rec.uid=newUid();rec.grupoId=grupoId;rec.creado=now;rec.actualizado=now;delete rec.enLista;
   db.push(rec);saveDB(db);
   m.uid=rec.uid;m.data.id=id;m.dirty=false;
   return 'nuevo';
@@ -2266,22 +2318,148 @@ function saveGroup(){
 // ── Abrir casos guardados ──
 function openRecord(uid,mode){
   const idx=SESSION.members.findIndex(m=>m.uid===uid);
-  if(idx>=0&&mode!=='visita'){switchMember(idx);return;}
+  if(idx>=0&&mode!=='visita'){marcarEnLista([uid]);switchMember(idx);return;}
   if(SESSION.members.some(m=>m.dirty)&&!confirm('Hay cambios sin guardar en la consulta actual. ¿Descartarlos y abrir otro paciente?'))return;
   const db=getDB();const rec=db.find(c=>c.uid===uid);if(!rec)return;
+  const ss=document.getElementById('sideSearch');if(ss)ss.value='';
   if(mode==='visita'){
-    const d=clone(rec);delete d.uid;delete d.grupoId;
-    d.id=rec.id.split('-v')[0];d.notasConsulta='';
-    d.fechaConsultaISO=todayISO();d.fechaConsulta=isoToES(d.fechaConsultaISO);
-    SESSION={members:[{tmpId:newUid(),uid:null,dirty:true,data:d}],active:0,grupoId:null,sharedTrip:true};
+    // Viaje nuevo: antecedentes y vacunas del último viaje del paciente; viaje y plan en blanco
+    const base=baseIdOf(rec.id);
+    const src=episodiosDe(base)[0]||rec;
+    const d={iniciales:src.iniciales,fechaNac:src.fechaNac,sexo:src.sexo,destinos:[],fechaConsultaISO:todayISO()};
+    d.fechaConsulta=isoToES(d.fechaConsultaISO);d.id=base;
+    aplicarHistorial(d,src);
+    SESSION={members:[{tmpId:newUid(),uid:null,dirty:true,nuevoViajeDe:base,dupAck:base,data:d}],active:0,grupoId:null,sharedTrip:true};
     applyFormState(d);afterSessionChange();showSection('paciente');
-    showToast('Nueva visita de '+d.id+' — revisa viaje y fechas');return;
+    showToast('Viaje nuevo de '+base+' — antecedentes y vacunas copiados del '+(src.fechaConsulta||'último viaje'));return;
   }
   const recs=rec.grupoId?db.filter(c=>c.grupoId===rec.grupoId):[rec];
+  marcarEnLista(recs.map(r=>r.uid));
   SESSION={members:recs.map(r=>({tmpId:newUid(),uid:r.uid,dirty:false,savedAt:r.actualizado||null,data:clone(r)})),active:Math.max(0,recs.indexOf(rec)),grupoId:rec.grupoId||null,sharedTrip:recs.length>1?tripsEqual(recs):true};
   applyFormState(activeMember().data);
   afterSessionChange();showSection('resumen');
   if(recs.length>1)showToast('Grupo de '+recs.length+' viajeros abierto');
+}
+
+// ── Paciente ya registrado: aviso al teclear el ID ──
+function baseIdOf(id){return String(id||'').split('-v')[0];}
+// Episodios (viajes) de un paciente, el más reciente primero
+function episodiosDe(base){
+  return getDB().filter(c=>baseIdOf(c.id)===base).sort((a,b)=>
+    String(b.fechaConsultaISO||'').localeCompare(String(a.fechaConsultaISO||''))||String(b.creado||'').localeCompare(String(a.creado||'')));
+}
+const ANTEC_KEYS=['alergiasFarmacos','alergExcipientes','otrasAlergias','ap','otrosAP','hepAPasada','denguePasado','inmunosupresor','medicacion','calendarioVacunal','calendarioNotas'];
+const VACPREV_KEYS=['notasVacunasPrevias','quimioPrevia','quimioPreviaFarmaco','quimioTolerancia','quimioEA'];
+// Vacunas pautadas en el CVI → chip equivalente de «Vacunas previas»
+const PLAN_A_PREVIA={fa:'Fiebre amarilla',tifi:'Fiebre tifoidea',hepa:'Hepatitis A',men:'Meningitis meningococica',tbe:'Encefalitis por garrapata',rabia:'Rabia (pre-exposicion)',dengue:'Dengue',colera:'Colera'};
+// Copia a d los antecedentes y vacunas previas de src, y añade como previas lo pautado en el CVI en src
+function aplicarHistorial(d,src){
+  ANTEC_KEYS.concat(VACPREV_KEYS).forEach(k=>{d[k]=clone(src[k]);});
+  const det=clone(getDetalle(src));
+  const st=normPlan(src.planVac);
+  const fecha=src.fechaConsulta||isoToES(src.fechaConsultaISO);
+  const anyo=String(src.fechaConsultaISO||'').slice(0,4);
+  const extra=[];
+  planSheet(src).grupos.forEach(g=>grupoItems(g).forEach(i=>{
+    if(!st.sel[i.id])return;
+    const dose=st.dosis[i.id];
+    if(g.tipo==='cvi'&&!i.ser){
+      const nota=(dose?dosisTxt(dose)+' ':'')+'pautada en CVI '+fecha;
+      const v=PLAN_A_PREVIA[planKey(i.id)];
+      if(!v){extra.push(cap(sinMarca(i.short))+(dose?' ('+dosisTxt(dose)+')':''));return;}
+      let x=det.find(y=>y.v===v);
+      if(!x){x={v,anyo:'',notas:''};det.push(x);}
+      if(anyo&&(!x.anyo||+anyo>=+x.anyo))x.anyo=anyo;
+      if(!String(x.notas||'').includes(nota))x.notas=[x.notas,nota].filter(Boolean).join('; ');
+    }
+    if(g.tipo==='qp'&&d.quimioPrevia!=='Si'){
+      d.quimioPrevia='Si';d.quimioPreviaFarmaco=sinMarca(i.short)+' (recomendada en CVI '+fecha+')';d.quimioTolerancia='';
+    }
+  }));
+  const order=vacList();det.sort((a,b)=>order.indexOf(a.v)-order.indexOf(b.v));
+  d.vacunasDetalle=det;d.vacunasViajero=fmtVacunas(det);
+  if(extra.length){
+    const n='Pautadas en CVI '+fecha+': '+extra.join(', ')+'.';
+    if(!String(d.notasVacunasPrevias||'').includes(n))d.notasVacunasPrevias=[d.notasVacunasPrevias,n].filter(Boolean).join(' ');
+  }
+  d.consultaPrevia='Si';
+  const paises=arr(src.destinos).map(x=>splitDest(x).pais).join(', ');
+  d.notasConsultaPrevia='Consulta del '+fecha+(paises?' ('+paises+')':'');
+  return d;
+}
+let _dupT=null,_dup=null;
+function scheduleDupCheck(){clearTimeout(_dupT);_dupT=setTimeout(checkDuplicate,600);}
+function checkDuplicate(){
+  if(!SESSION)return;
+  const m=activeMember();if(m.uid)return;
+  const ini=document.getElementById('iniciales').value.trim();
+  const fn=document.getElementById('fechaNac').value;
+  const sx=document.getElementById('sexo').value;
+  if(!ini||!sx||!/^\d{4}-\d{2}-\d{2}$/.test(fn)||+fn.slice(0,4)<1900)return; // año aún a medio teclear
+  const base=ini+'-'+fn.replace(/-/g,'')+sx;
+  if(m.dupAck===base)return;
+  const eps=episodiosDe(base);if(!eps.length)return;
+  _dup={base,eps};
+  document.getElementById('dupMsg').innerHTML='El ID <strong>'+escH(base)+'</strong> ya tiene '+(eps.length===1?'un viaje registrado':eps.length+' viajes registrados')+'. Abre el que corresponda o empieza un viaje nuevo.';
+  document.getElementById('dupList').innerHTML=eps.map(c=>{
+    const dest=arr(c.destinos).map(x=>splitDest(x).pais).join(', ')||'sin destino';
+    const sal=c.fechaSalida?' · salida '+isoToES(c.fechaSalida):'';
+    const pl=planSeleccion(c);const pv=pl.cvi.map(sinMarca);
+    return `<div class="dup-ep"><div class="de-txt"><strong>${escH(c.id)}</strong>${c.grupoId?' 👥':''} — consulta ${escH(c.fechaConsulta||isoToES(c.fechaConsultaISO))}<br>${escH(dest)}<small>${escH(sal)}${pv.length?' · pautado: '+escH(pv.join(', ')):''}</small></div><button class="btn btn-secondary btn-sm" onclick="dupOpen('${c.uid}')">Abrir este viaje</button></div>`;
+  }).join('');
+  document.getElementById('dupOverlay').classList.remove('hidden');
+}
+function dupClose(){document.getElementById('dupOverlay').classList.add('hidden');}
+function dupIgnore(){if(_dup)activeMember().dupAck=_dup.base;dupClose();}
+function dupOpen(uid){
+  const m=activeMember();if(_dup)m.dupAck=_dup.base;
+  dupClose();
+  // Consulta de un solo paciente recién tecleado: no hay nada que perder, se abre directamente
+  if(SESSION.members.length===1&&!m.uid)m.dirty=false;
+  openRecord(uid);
+}
+function dupNewTrip(){
+  if(!_dup)return;
+  const base=_dup.base,src=_dup.eps[0];
+  dupClose();
+  snapshotActive();
+  const m=activeMember();
+  m.dupAck=base;m.nuevoViajeDe=base;
+  aplicarHistorial(m.data,src);m.data.id=base;m.dirty=true;
+  applyFormState(m.data);
+  afterSessionChange();refreshCurrentSection();scheduleAutosave();
+  showToast('Viaje nuevo — antecedentes y vacunas copiados del viaje del '+(src.fechaConsulta||isoToES(src.fechaConsultaISO))+'. Revísalos');
+}
+
+// ── Lista de hoy (barra lateral) ──
+function localDay(iso){
+  if(!iso)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(iso))return iso;
+  const d=new Date(iso);if(isNaN(d))return '';
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+// Momento en que el caso entró hoy en la lista: al crearlo o al abrirlo (p. ej. desde la búsqueda). null = no está en la de hoy
+function hoyKey(c){
+  const t=todayISO(),e=c.enLista;
+  if(e&&e.dia===t&&e.oculto)return null;
+  if(c.creado&&localDay(c.creado)===t)return c.creado;
+  if(e&&e.dia===t)return e.t;
+  return null;
+}
+function marcarEnLista(uids){
+  const t=todayISO(),now=new Date().toISOString();const db=getDB();let ch=false;
+  db.forEach(c=>{
+    if(!uids.includes(c.uid))return;
+    const e=c.enLista;
+    if(e&&e.dia===t&&!e.oculto)return;           // ya estaba: conserva su sitio
+    if(!e&&c.creado&&localDay(c.creado)===t)return; // creado hoy: su sitio es el de creación
+    c.enLista={dia:t,t:now};ch=true;
+  });
+  if(ch)saveDB(db);
+}
+function quitarDeHoy(uid){
+  const db=getDB();const c=db.find(x=>x.uid===uid);if(!c)return;
+  c.enLista={dia:todayISO(),t:new Date().toISOString(),oculto:true};
+  saveDB(db);renderRecent();
 }
 
 // ── Búsqueda y recientes ──
@@ -2299,14 +2477,25 @@ function sortedDB(db){
 function renderRecent(){
   const el=document.getElementById('recentList');if(!el)return;
   const q=document.getElementById('sideSearch').value.trim();
-  const db=sortedDB(getDB());
-  const list=q?db.filter(c=>dbMatches(c,q)).slice(0,25):db.slice(0,8);
+  const db=getDB();
   const inSess=new Set(SESSION?SESSION.members.map(m=>m.uid).filter(Boolean):[]);
-  if(!list.length){el.innerHTML=`<div class="recent-empty">${q?'Sin resultados':'Aún no hay casos guardados'}</div>`;return;}
-  el.innerHTML=(q?'':'<div class="recent-empty">Recientes</div>')+list.map(c=>{
+  const item=(c,quitar)=>{
     const dest=arr(c.destinos).map(x=>x.split(' - ')[0]).join(', ');
-    return `<div class="recent-item${inSess.has(c.uid)?' in-session':''}" onclick="openRecord('${c.uid}')" title="${escH(c.id)}${dest?' — '+escH(dest):''}"><div class="ri-id">${c.grupoId?'👥 ':''}${escH(c.id)}</div><div class="ri-meta">${escH(c.fechaConsulta||'')}${dest?' · '+escH(dest):''}</div></div>`;
-  }).join('');
+    return `<div class="recent-item${inSess.has(c.uid)?' in-session':''}" onclick="openRecord('${c.uid}')" title="${escH(c.id)}${dest?' — '+escH(dest):''}"><div class="ri-id">${c.grupoId?'👥 ':''}${escH(c.id)}</div><div class="ri-meta">${escH(c.fechaConsulta||'')}${dest?' · '+escH(dest):''}</div>${quitar?`<button class="ri-x" title="Quitar de la lista de hoy" onclick="event.stopPropagation();quitarDeHoy('${c.uid}')">✕</button>`:''}</div>`;
+  };
+  if(q){
+    const list=sortedDB(db).filter(c=>dbMatches(c,q)).slice(0,25);
+    el.innerHTML=list.length?list.map(c=>item(c,false)).join(''):'<div class="recent-empty">Sin resultados</div>';
+    return;
+  }
+  if(!db.length){el.innerHTML='<div class="recent-empty">Aún no hay casos guardados</div>';return;}
+  // Hoy: en el orden en que entraron (creados u abiertos hoy); no se reordena al editar
+  const hoy=db.map(c=>({c,k:hoyKey(c)})).filter(x=>x.k).sort((a,b)=>String(a.k).localeCompare(String(b.k))).map(x=>x.c);
+  const enHoy=new Set(hoy.map(c=>c.uid));
+  const ant=sortedDB(db).filter(c=>!enHoy.has(c.uid)).slice(0,5);
+  el.innerHTML=`<div class="recent-empty">Hoy${hoy.length?' ('+hoy.length+')':''}</div>`
+    +(hoy.length?hoy.map(c=>item(c,true)).join(''):'<div class="recent-empty" style="opacity:.7">Ninguno todavía</div>')
+    +(ant.length?'<div class="recent-empty" style="margin-top:8px">Anteriores</div>'+ant.map(c=>item(c,false)).join(''):'');
 }
 
 // ── Matriz de vacunas del grupo ──
@@ -2429,7 +2618,7 @@ function markDirty(e){
   if(!SESSION)return;
   const t=e.target;if(!t||!t.closest)return;
   if(!t.closest(FORM_SECTIONS.map(s=>'#sec-'+s).join(',')))return;
-  if(t.closest('#groupVacMatrix,.action-bar,#promptSection'))return;
+  if(t.closest('#groupVacMatrix,#groupPlanMatrix,.action-bar,#promptSection'))return;
   if(e.type==='click'&&!t.closest('.radio-chip,.check-chip,.destino-item button,#sec-viaje .btn-accent'))return;
   activeMember().dirty=true;
   clearTimeout(_dirtyT);
@@ -2734,7 +2923,21 @@ const PLAN_SHEETS={
 function esPediatrico(d){const e=parseInt(d&&d.edad);return !isNaN(e)&&e<16;}
 function planSheet(d){return esPediatrico(d)?PLAN_SHEETS.pediatrico:PLAN_SHEETS.adulto;}
 function grupoItems(g){return (g.items||[]).concat(...(g.subs||[]).map(s=>s.items));}
-function normPlan(p){p=(p&&typeof p==='object')?p:{};return {sel:p.sel||{},env:p.env||{},fa:p.fa||{},den:p.den||{}};}
+function normPlan(p){p=(p&&typeof p==='object')?p:{};return {sel:p.sel||{},env:p.env||{},fa:p.fa||{},den:p.den||{},dosis:p.dosis||{}};}
+// Dosis elegibles en las vacunas de varias dosis (según la pauta de cada hoja)
+const DOSIS={
+  a_tbe:['1ª','2ª','3ª','Recuerdo'],a_polio:['1ª','2ª','3ª','Recuerdo'],a_rabia:['1ª','2ª','3ª','Recuerdo'],
+  a_dengue:['1ª','2ª'],a_tv_cvi:['1ª','2ª'],a_hepa:['1ª','2ª'],
+  a_td:['1ª','2ª','3ª','4ª','5ª','Recuerdo'],a_hepb:['1ª','2ª','3ª','4ª'],a_tv_cs:['1ª','2ª'],a_ej:['1ª','2ª','Recuerdo'],
+  p_rabia:['1ª','2ª','3ª','Recuerdo'],p_tbe:['1ª','2ª','3ª','Recuerdo'],p_dengue:['1ª','2ª'],p_hepa:['1ª','2ª'],
+  p_tdpa:['1ª','2ª','3ª','Recuerdo'],p_hepb:['1ª','2ª','3ª'],p_tv:['1ª','2ª'],p_ej:['1ª','2ª']
+};
+function dosisTxt(v){return v==='Recuerdo'?'dosis de recuerdo':v+' dosis';}
+function dosisOpts(id,sel){return '<option value="">Dosis?</option>'+DOSIS[id].map(x=>`<option value="${x}"${x===sel?' selected':''}>${x==='Recuerdo'?'Recuerdo':x+' dosis'}</option>`).join('');}
+function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);}
+// Clave común a la hoja de adultos y la pediátrica (a_hepa / p_hepa → hepa) para la vista de grupo
+const PLAN_KEY_ALIAS={p_apad:'ap',p_tv:'tv_cs'};
+function planKey(id){return PLAN_KEY_ALIAS[id]||String(id).replace(/^[ap]_/,'');}
 function getPlan(){const e=document.getElementById('planVac');try{return normPlan(JSON.parse(e&&e.value||'{}'));}catch(x){return normPlan({});}}
 function setPlan(p){document.getElementById('planVac').value=JSON.stringify(p);}
 
@@ -2883,11 +3086,14 @@ function renderPlan(){
   const restr=restriccionesEdad(d.fechaNac,d.fechaConsultaISO).map(x=>x.v);
   const restrLim={};restriccionesEdad(d.fechaNac,d.fechaConsultaISO).forEach(x=>restrLim[x.v]=x.lim);
   const sinEdad=d.edad===''||d.edad==null;
-  document.getElementById('planSubtitle').innerHTML=escH(sh.titulo)+(sinEdad?' — <span style="color:#b26a00">falta la fecha de nacimiento; se muestra la hoja de adultos</span>':'')+' · Marca lo que pautas o recomiendas en esta consulta';
+  const grupo=SESSION&&SESSION.members.length>1;
+  document.getElementById('planSubtitle').innerHTML=(grupo?'Ficha de <strong>'+escH(d.iniciales||'Viajero '+(SESSION.active+1))+'</strong> · ':'')+escH(sh.titulo)+(sinEdad?' — <span style="color:#b26a00">falta la fecha de nacimiento; se muestra la hoja de adultos</span>':'')+' · Marca lo que pautas o recomiendas en esta consulta';
+  renderPlanMatrix();
   const row=i=>{
     const on=!!st.sel[i.id];
     const rs=arr(i.restr).filter(r=>restr.includes(r));
     let h=`<div class="plan-row${on?' on':''}"><label class="plan-lab"><input type="checkbox" ${on?'checked':''} onchange="planToggle('${i.id}',this.checked)"><span class="plan-txt">${escH(i.txt)}${rs.length?`<span class="plan-restr">No administrar por edad (${escH(restrLim[rs[0]])})</span>`:''}</span></label>`;
+    if(DOSIS[i.id])h+=`<span class="plan-env plan-dose"><select onchange="planDosis('${i.id}',this.value)">${dosisOpts(i.id,st.dosis[i.id])}</select></span>`;
     if(i.env)h+=`<span class="plan-env">Nº envases <input type="number" min="0" value="${escH(st.env[i.id]||'')}" oninput="planEnv('${i.id}',this.value)"></span>`;
     h+='</div>';
     if(on)Object.keys(CHECKLISTS).forEach(k=>{if(i[k])h+=checkBoxHtml(k,d);});
@@ -2906,7 +3112,65 @@ function checkBoxHtml(tipo,d){
     ${pend.length?`<div class="fa-pend">⚠ Pendiente de descartar: ${escH(pend.map(x=>x.corto).join(', '))}</div>`:'<div class="fa-ok">✓ Contraindicaciones descartadas</div>'}
   </div>`;
 }
-function planToggle(id,on){const p=getPlan();if(on)p.sel[id]=true;else delete p.sel[id];setPlan(p);setTimeout(renderPlan,0);}
+function planToggle(id,on){const p=getPlan();if(on)p.sel[id]=true;else{delete p.sel[id];delete p.dosis[id];}setPlan(p);setTimeout(renderPlan,0);}
+// Elegir una dosis marca la vacuna
+function planDosis(id,v){const p=getPlan();if(v){p.dosis[id]=v;p.sel[id]=true;}else delete p.dosis[id];setPlan(p);setTimeout(renderPlan,0);}
+
+// ── Vista de grupo: viajero × vacuna (como en Vacunas previas) ──
+const PLAN_TIPO_TIT={cvi:'Centro de Vacunación Internacional',cs:'Centro de salud',ser:'Serología en el centro de salud',farm:'Venta en farmacia',qp:'Quimioprofilaxis de malaria',res:'Tratamiento de reserva de malaria'};
+const PLAN_TIPO_ORD=['cvi','cs','ser','farm','qp','res'];
+function planFilas(sheets){
+  const filas=[],vistos=new Set();
+  [PLAN_SHEETS.adulto,PLAN_SHEETS.pediatrico].filter(s=>sheets.includes(s)).forEach(sh=>sh.grupos.forEach(g=>grupoItems(g).forEach(i=>{
+    const k=planKey(i.id);if(vistos.has(k))return;vistos.add(k);
+    filas.push({k,tipo:i.ser?'ser':g.tipo,label:i.short});
+  })));
+  return filas.map((f,n)=>({f,n})).sort((a,b)=>PLAN_TIPO_ORD.indexOf(a.f.tipo)-PLAN_TIPO_ORD.indexOf(b.f.tipo)||a.n-b.n).map(x=>x.f);
+}
+function itemPorKey(d,k){for(const g of planSheet(d).grupos)for(const i of grupoItems(g))if(planKey(i.id)===k)return i;return null;}
+function renderPlanMatrix(){
+  const el=document.getElementById('groupPlanMatrix');if(!el||!SESSION)return;
+  const n=SESSION.members.length;
+  if(n<2){el.innerHTML='';return;}
+  snapshotActive();
+  const ms=SESSION.members.map(m=>m.data);
+  const filas=planFilas([...new Set(ms.map(planSheet))]);
+  const restr=ms.map(d=>restriccionesEdad(d.fechaNac,d.fechaConsultaISO).map(x=>x.v));
+  const chk=ms.map(d=>{const o={};checklistsActivos(d).forEach(c=>o[c.k]=c);return o;});
+  const head='<tr><th>Vacuna / fármaco</th>'+ms.map((d,i)=>`<th class="mx-p${i===SESSION.active?' mx-active':''}" onclick="switchMember(${i})" title="Ver la ficha de este viajero">${escH(memberLabel(SESSION.members[i],i))}${esPediatrico(d)?'<br><small>hoja pediátrica</small>':''}</th>`).join('')+'</tr>';
+  let rows='',tipoAnt=null;
+  filas.forEach(f=>{
+    if(f.tipo!==tipoAnt){rows+=`<tr class="mx-grp"><td colspan="${n+1}">${escH(PLAN_TIPO_TIT[f.tipo])}</td></tr>`;tipoAnt=f.tipo;}
+    rows+='<tr><td>'+escH(cap(sinMarca(f.label)))+'</td>'+ms.map((d,i)=>{
+      const it=itemPorKey(d,f.k);
+      if(!it)return '<td class="mx-c mx-na" title="No está en su hoja">—</td>';
+      const st=normPlan(d.planVac),on=!!st.sel[it.id];
+      let h=`<td class="mx-c${on?' mx-on':''}"><input type="checkbox" ${on?'checked':''} onchange="mxPlanToggle(${i},'${it.id}',this.checked)">`;
+      if(arr(it.restr).some(r=>restr[i].includes(r)))h+='<span class="mx-restr" title="No administrar por edad">⚠ edad</span>';
+      if(on&&DOSIS[it.id])h+=`<select onchange="mxPlanDosis(${i},'${it.id}',this.value)">${dosisOpts(it.id,st.dosis[it.id])}</select>`;
+      if(on&&it.env)h+=`<input type="number" class="mx-env" min="0" placeholder="envases" title="Nº envases" value="${escH(st.env[it.id]||'')}" onchange="mxPlanEnv(${i},'${it.id}',this.value)">`;
+      if(on)Object.keys(CHECKLISTS).forEach(k=>{
+        const c=it[k]&&chk[i][k];if(!c)return;
+        h+=c.pend.length?`<span class="mx-chk warn" title="${escH(c.nombre)}: pendiente de descartar ${escH(c.pend.map(x=>x.corto).join(', '))}. Se completa en su ficha.">⚠</span>`:`<span class="mx-chk ok" title="${escH(c.nombre)}: contraindicaciones descartadas">✓</span>`;
+      });
+      return h+'</td>';
+    }).join('')+'</tr>';
+  });
+  el.innerHTML=`<div class="card"><div class="card-title">👥 Vista de grupo — marca para cada viajero</div>
+    <p style="font-size:12px;color:var(--text-muted);margin:-6px 0 12px">El texto completo de cada pauta y las comprobaciones de fiebre amarilla y dengue (⚠ / ✓) están en la ficha individual de abajo (viajero activo: <strong>${escH(memberLabel(activeMember(),SESSION.active))}</strong>). Pulsa un nombre para cambiar de ficha.</p>
+    <div class="db-table-wrap"><table class="mx">${head}${rows}</table></div></div>`;
+}
+function mxPlanEdit(i,fn){
+  snapshotActive();
+  const m=SESSION.members[i];
+  const p=normPlan(clone(m.data.planVac));fn(p);
+  m.data.planVac=p;m.dirty=true;
+  if(i===SESSION.active)setPlan(p);
+  renderPlan();renderTabs();persistSession();scheduleAutosave();
+}
+function mxPlanToggle(i,id,on){mxPlanEdit(i,p=>{if(on)p.sel[id]=true;else{delete p.sel[id];delete p.dosis[id];}});}
+function mxPlanDosis(i,id,v){mxPlanEdit(i,p=>{if(v){p.dosis[id]=v;p.sel[id]=true;}else delete p.dosis[id];});}
+function mxPlanEnv(i,id,v){mxPlanEdit(i,p=>{if(v)p.env[id]=v;else delete p.env[id];});}
 function planEnv(id,v){const p=getPlan();if(v)p.env[id]=v;else delete p.env[id];setPlan(p);}
 function checkToggle(tipo,k,on){const p=getPlan();p[tipo][k]=on;setPlan(p);setTimeout(renderPlan,0);}
 
@@ -2919,8 +3183,8 @@ function planSeleccion(d){
   const out={cvi:[],cs:[],ser:[],farm:[],qp:[],res:[]};
   planSheet(d).grupos.forEach(g=>grupoItems(g).forEach(i=>{
     if(!st.sel[i.id])return;
-    const n=st.env[i.id];
-    out[i.ser?'ser':g.tipo].push(i.short+(i.env&&n?' ('+n+(String(n)==='1'?' envase':' envases')+')':''));
+    const n=st.env[i.id],ds=st.dosis[i.id];
+    out[i.ser?'ser':g.tipo].push(i.short+(ds&&DOSIS[i.id]?' ('+dosisTxt(ds)+')':'')+(i.env&&n?' ('+n+(String(n)==='1'?' envase':' envases')+')':''));
   }));
   return out;
 }

@@ -21,9 +21,11 @@ Permite registrar de forma estructurada los datos de cada paciente que acude a c
 - **Prompt para Claude** generado automáticamente con todos los datos del caso, incluyendo la información de malaria de la guía SEMTSI, listo para obtener recomendaciones de vacunación y quimioprofilaxis
 - **Base de datos local** acumulativa en un archivo .json del ordenador (Chrome/Edge), no en el almacenamiento del navegador
 - **Exportación CSV** de todos los casos guardados para explotación posterior
-- **Búsqueda y pacientes recientes** en la barra lateral y en la base de datos (por ID, iniciales, fecha de nacimiento, destino o fecha)
+- **Aviso de paciente ya registrado** al teclear el ID: muestra sus viajes previos y permite abrir uno o empezar un **viaje nuevo** que conserva antecedentes y vacunas previas (incluidas las pautadas en el último viaje)
+- **Lista de hoy** en la barra lateral: los pacientes creados o abiertos hoy, en el orden en que entraron, sin reordenarse al editar; búsqueda por ID, iniciales, fecha de nacimiento, destino o fecha
+- **Selección de dosis** (1ª, 2ª, 3ª, recuerdo) en las vacunas de varias dosis, que pasa a la historia y al resumen
 - **Abrir, editar y actualizar** casos guardados, y crear una **nueva visita** a partir de un caso previo
-- **Consultas de grupo**: pestañas por viajero, datos del viaje compartidos, tabla de vacunas previas viajero × vacuna, guardado del grupo completo y **prompt de grupo** para Claude
+- **Consultas de grupo**: pestañas por viajero, datos del viaje compartidos, tablas viajero × vacuna en vacunas previas y en vacunas a administrar, cambio de viajero desde la barra fija superior, guardado del grupo completo y **prompt de grupo** para Claude
 - **Recuperación automática** de la consulta en curso si se recarga o cierra la página sin guardar
 
 ## Cómo usar
