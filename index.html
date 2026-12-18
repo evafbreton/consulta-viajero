@@ -2760,11 +2760,9 @@ function buildHistoriaText(d,companeros){
   L.push(COLETILLA_HISTORIA);
   return sinTildes(L.join('\n').replace(/\.\.(\s|$)/g,'.$1'));
 }
-// Quita tildes y diéresis (á→a, ü→u) para que el texto se lea bien al pegarlo en la historia. Mantiene la ñ.
+// Quita tildes, diéresis y ñ (á→a, ü→u, ñ→n) para que el texto se lea bien al pegarlo en la historia.
 function sinTildes(t){
-  return String(t).replace(/ñ/g,'\u0001').replace(/Ñ/g,'\u0002')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .replace(/\u0001/g,'ñ').replace(/\u0002/g,'Ñ');
+  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 }
 function companerosDe(i){
   if(!SESSION||SESSION.members.length<2)return [];
