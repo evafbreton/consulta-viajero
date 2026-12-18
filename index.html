@@ -2656,19 +2656,6 @@ function autosave(){
 // ══════════════════════════════════════════
 const SEXO_TXT={H:'hombre',M:'mujer',O:'otro/NS'};
 function lc(s){return String(s||'').charAt(0).toLowerCase()+String(s||'').slice(1);}
-function malariaLineas(destinos){
-  const order=['alto','moderado','bajo','muybajo','eliminacion','certificado','libre'];
-  const seen=new Set();const out=[];
-  arr(destinos).forEach(dest=>{
-    const w=getMalariaWarning(dest);if(!w||seen.has(w.key))return;seen.add(w.key);
-    const zonas=w.data.zonas||[];if(!zonas.length)return;
-    const top=zonas.reduce((b,z)=>order.indexOf(z.nivel)<order.indexOf(b.nivel)?z:b,zonas[0]);
-    if(top.nivel==='libre'||top.nivel==='certificado')return;
-    const rc=RISK_CONFIG[top.nivel]||RISK_CONFIG.libre;
-    out.push('- '+dest.split(' - ')[0]+': '+rc.label.toLowerCase()+(zonas.length>1?' (máximo; varía por zonas)':'')+(top.rec?'. '+top.rec:''));
-  });
-  return out;
-}
 function alertasVivas(d){
   const a=[];const edad=parseInt(d.edad)||0;
   if(d.embarazo==='Embarazada confirmada')a.push('embarazo');
@@ -2746,9 +2733,7 @@ function buildHistoriaText(d,companeros){
     const q=[d.quimioPreviaFarmaco,d.quimioTolerancia?lc(d.quimioTolerancia):'',d.quimioEA?'EA: '+d.quimioEA:''].filter(Boolean);
     L.push('Quimioprofilaxis antipalúdica previa: sí'+(q.length?' ('+q.join(', ')+')':'')+'.');
   } else L.push('Quimioprofilaxis antipalúdica previa: no.');
-  // Malaria y alertas
-  const mal=malariaLineas(d.destinos);
-  if(mal.length){L.push('');L.push('MALARIA (SEMTSI 2025)');mal.forEach(x=>L.push(x));}
+  // Alertas
   const al=alertasVivas(d);
   if(al.length){L.push('');L.push('PRECAUCIÓN VACUNAS ATENUADAS (FA, tifoidea oral): '+al.join('; ')+'.');}
   const re=restriccionesEdad(d.fechaNac,d.fechaConsultaISO);
@@ -2758,7 +2743,11 @@ function buildHistoriaText(d,companeros){
   planHistoriaLineas(d).forEach(x=>L.push(x));
   if(d.notasConsulta&&d.notasConsulta.trim())L.push(d.notasConsulta.trim());
   L.push(COLETILLA_HISTORIA);
-  return L.join('\n').replace(/\.\.(\s|$)/g,'.$1');
+  return sinTildes(L.join('\n').replace(/\.\.(\s|$)/g,'.$1'));
+}
+// Quita tildes, diéresis y ñ (á→a, ü→u, ñ→n) para que el texto se lea bien al pegarlo en la historia.
+function sinTildes(t){
+  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 }
 function companerosDe(i){
   if(!SESSION||SESSION.members.length<2)return [];
