@@ -2758,7 +2758,13 @@ function buildHistoriaText(d,companeros){
   planHistoriaLineas(d).forEach(x=>L.push(x));
   if(d.notasConsulta&&d.notasConsulta.trim())L.push(d.notasConsulta.trim());
   L.push(COLETILLA_HISTORIA);
-  return L.join('\n').replace(/\.\.(\s|$)/g,'.$1');
+  return sinTildes(L.join('\n').replace(/\.\.(\s|$)/g,'.$1'));
+}
+// Quita tildes y diéresis (á→a, ü→u) para que el texto se lea bien al pegarlo en la historia. Mantiene la ñ.
+function sinTildes(t){
+  return String(t).replace(/ñ/g,'\u0001').replace(/Ñ/g,'\u0002')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/\u0001/g,'ñ').replace(/\u0002/g,'Ñ');
 }
 function companerosDe(i){
   if(!SESSION||SESSION.members.length<2)return [];
